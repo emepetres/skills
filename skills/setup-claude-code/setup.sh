@@ -124,6 +124,16 @@ case ":$PATH:" in
     ;;
 esac
 
+# --- Config dependencies -----------------------------------------------------
+
+# The config clone owns its dependencies (ADR-0006): run its installer and pass its report through.
+DEPS_SCRIPT="$CONFIG_DIR/install-deps.sh"
+if [ -f "$DEPS_SCRIPT" ]; then
+  bash "$DEPS_SCRIPT" || exit 1
+else
+  report skipped deps "$CONFIG_DIR ships no install-deps.sh"
+fi
+
 # --- Smoke test --------------------------------------------------------------
 
 version="$("$BIN_DIR/claude-code" --version)" || fail smoke "claude-code --version exited $?"

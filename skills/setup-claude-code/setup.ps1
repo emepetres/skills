@@ -141,6 +141,27 @@ else {
     Write-Report 'updated' 'PATH' "added $BinDir to the user PATH; open a new terminal to pick it up"
 }
 
+# --- Config dependencies -----------------------------------------------------
+
+# The config clone owns its dependencies (ADR-0006): run its installer and pass its report through.
+# It is a bash script, so it needs Git Bash: a bare `bash` on PATH is often WSL's.
+$depsScript = Join-Path $ConfigDir 'install-deps.sh'
+if (Test-Path $depsScript) {
+    $gitBash = $env:CLAUDE_CODE_GIT_BASH_PATH
+    if (-not $gitBash) {
+        $gitExe = (Get-Command git -CommandType Application | Select-Object -First 1).Source
+        $gitBash = Join-Path (Split-Path (Split-Path $gitExe)) 'bin\bash.exe'
+    }
+    if (-not (Test-Path $gitBash)) {
+        Stop-Setup 'deps' "Git Bash not found at '$gitBash'. Set CLAUDE_CODE_GIT_BASH_PATH to bash.exe from Git for Windows, then rerun."
+    }
+    & $gitBash $depsScript
+    if ($LASTEXITCODE -ne 0) { exit 1 }
+}
+else {
+    Write-Report 'skipped' 'deps' "$ConfigDir ships no install-deps.sh"
+}
+
 # --- Smoke test --------------------------------------------------------------
 
 $version = & (Join-Path $BinDir 'claude-code.cmd') --version

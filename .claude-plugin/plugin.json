@@ -1,7 +1,7 @@
 {
   "name": "emepetres-skills",
-  "description": "Practical skills for everyday needs: faithful translation of documents and technical content, and polishing email drafts into clear professional messages.",
-  "version": "2.0.0",
+  "description": "Practical skills for everyday needs: faithful translation of documents and technical content, polishing email drafts into clear professional messages, and setting up a Claude Code profile on a new machine.",
+  "version": "2.1.0",
   "author": {
     "name": "Javier Carnero",
     "email": "javier@carnero.net"
@@ -16,6 +16,7 @@
     "markdown",
     "document-conversion",
     "email",
-    "writing"
+    "writing",
+    "claude-code"
   ]
 }

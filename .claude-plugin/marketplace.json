@@ -10,7 +10,7 @@
     {
       "name": "emepetres-skills",
       "source": "./",
-      "description": "Everyday skills for translation and email writing.",
+      "description": "Everyday skills for translation, email writing, and setting up and trimming a Claude Code profile.",
       "category": "productivity",
       "homepage": "https://github.com/emepetres/skills"
     }

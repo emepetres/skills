@@ -39,6 +39,7 @@ Current installable skills in this repo:
 - `faithful-translate` — translate documents and technical content between languages faithfully.
 - `email-draft-polisher` — rewrite drafts, ideas, or threads into clear, cordial, professional emails.
 - `setup-claude-code` — set up or refresh the Claude Code profile: the `~/.claude-code` config clone, the `claude-code` launcher, and the `ccc` shortcut. Invoke it by name.
+- `kill-bloat` — measure what the active Claude Code profile loads into every session's initial context, and switch off (or back on) what you don't use. Invoke it by name.
 
 ## Setting up a new machine
 

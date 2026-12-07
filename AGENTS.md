@@ -4,7 +4,7 @@
 
 Personal skills for everyday work, distributed two ways: as a Claude Code plugin marketplace, and as individual skills via `npx skills@latest add emepetres/skills`.
 
-Current skills: `faithful-translate`, `email-draft-polisher`, `setup-claude-code`.
+Current skills: `faithful-translate`, `email-draft-polisher`, `setup-claude-code`, `kill-bloat`.
 
 Keep every skill portable — no assumptions about the layout, tooling, or language of the project it's installed in. A skill must work installed globally or dropped into any repo.
 

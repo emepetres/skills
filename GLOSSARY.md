@@ -11,3 +11,7 @@ _Avoid_: forked skill, vendored skill
 **Host**:
 An agent runtime a skill is published to, such as Claude Code or ChatGPT/Codex.
 _Avoid_: platform, client, agent
+
+**Profile**:
+The configuration directory a Claude Code session runs under: `CLAUDE_CONFIG_DIR` when set, otherwise `~/.claude`.
+_Avoid_: config dir, user profile

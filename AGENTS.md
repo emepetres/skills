@@ -6,7 +6,7 @@ Personal skills for everyday work, distributed two ways: as a Claude Code plugin
 
 Current skills: `faithful-translate`, `email-draft-polisher`, `setup-claude-code`.
 
-Keep every skill portable — no assumptions about a host project's layout, tooling, or language. A skill must work installed globally or dropped into any repo.
+Keep every skill portable — no assumptions about the layout, tooling, or language of the project it's installed in. A skill must work installed globally or dropped into any repo.
 
 ## Layout
 
@@ -30,7 +30,7 @@ skills/<skill-name>/
 
 ## Manifest Gotchas
 
-These are not obvious from the files, and one of them broke the marketplace once. Keep this list operational — the *why* behind the manifest shape lives in `docs/adr/`, and `CONTEXT.md` is the glossary for `skill` / `plugin` / `marketplace`:
+These are not obvious from the files, and one of them broke the marketplace once. Keep this list operational — the *why* behind the manifest shape lives in `docs/adr/`:
 
 - `marketplace.json` requires `name`, `owner`, and a `plugins` array. A top-level `skills` array is invalid and makes `/plugin marketplace add` fail outright.
 - `plugin.json` must **not** carry a `skills` field. Skills auto-scan from `skills/`; listing them explicitly mis-levels the manifest.
@@ -64,7 +64,7 @@ The five canonical triage roles, used verbatim as label strings. See `docs/agent
 
 ### Domain docs
 
-Single-context — a root `CONTEXT.md` plus `docs/adr/`, both created lazily. See `docs/agents/domain.md`.
+Single-context — a root `GLOSSARY.md` plus `docs/adr/`, both created lazily. See `docs/agents/domain.md`.
 
 ### Deliverables and verification
 

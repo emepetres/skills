@@ -15,10 +15,10 @@ The deliverable is **prose, not code**: `skills/<name>/SKILL.md`, a document an 
 ## Before exploring, read these
 
 - **`AGENTS.md`** at the repo root — always.
-- **`CONTEXT.md`** at the repo root, if it exists — the glossary.
+- **`GLOSSARY.md`** at the repo root, if it exists — the glossary. If a **`GLOSSARY-MAP.md`** ever appears at the root, read it instead: it points at one `GLOSSARY.md` per context.
 - **`docs/adr/`** — read ADRs that touch the area you're about to work in.
 
-If `CONTEXT.md` or `docs/adr/` don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
 
 ## File structure
 
@@ -27,7 +27,7 @@ This is a **single-context** repo — one glossary, one ADR directory, both at t
 ```
 /
 ├── AGENTS.md                      ← layout, manifest rules, authoring conventions
-├── CONTEXT.md                     ← glossary (created lazily)
+├── GLOSSARY.md                    ← glossary (created lazily)
 ├── docs/
 │   ├── adr/                       ← created lazily
 │   └── agents/                    ← this directory: skill configuration
@@ -35,7 +35,7 @@ This is a **single-context** repo — one glossary, one ADR directory, both at t
 └── .claude-plugin/                ← plugin.json + marketplace.json
 ```
 
-If a skill ever grows its own vocabulary that conflicts with the root glossary, that's the signal to reach for a `CONTEXT-MAP.md` and per-skill `CONTEXT.md` files — not before.
+If a skill ever grows its own vocabulary that conflicts with the root glossary, that's the signal to reach for a `GLOSSARY-MAP.md` and per-skill `GLOSSARY.md` files — not before.
 
 ## What deserves an ADR here
 
@@ -50,7 +50,7 @@ A decision that only affects one skill's wording is not an ADR. Edit the skill.
 
 ## Use the glossary's vocabulary
 
-When your output names a domain concept (in an issue title, a proposal, a hypothesis), use the term as defined in `CONTEXT.md`. Don't drift to synonyms the glossary explicitly avoids. Two terms already carry weight here: a **skill** is a directory under `skills/`, while the **plugin** is the single bundled artifact `.claude-plugin/plugin.json` describes — they version together but are not the same thing.
+When your output names a domain concept (in an issue title, a proposal, a hypothesis), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
 
 If the concept you need isn't in the glossary yet, that's a signal — either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 

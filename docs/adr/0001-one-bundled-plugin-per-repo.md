@@ -1,5 +1,7 @@
 # One bundled plugin for the whole repo
 
+Superseded by ADR-0008.
+
 The marketplace entry lists this repository itself as a single plugin (`source: "./"`), so installing `emepetres-skills` installs every skill in `skills/`. The alternative — one plugin per skill, letting users take only `faithful-translate` — was rejected because it multiplies manifests to maintain and versions to reason about for a personal skills collection where the whole set is the point.
 
 ## Consequences

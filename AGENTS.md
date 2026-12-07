@@ -2,39 +2,48 @@
 
 ## Repo Purpose
 
-Personal skills for everyday work, distributed two ways: as a Claude Code plugin marketplace, and as individual skills via `npx skills@latest add emepetres/skills`.
+Personal skills for everyday work, distributed two ways: as a Claude Code plugin marketplace with several plugins, and as individual skills via `npx skills@latest add emepetres/skills`.
 
-Current skills: `faithful-translate`, `email-draft-polisher`, `setup-claude-code`, `kill-bloat`.
+Current plugins and their skills:
+
+- `harness`: `setup-claude-code`, `kill-bloat`
+- `writing`: `faithful-translate`, `email-draft-polisher`
 
 Keep every skill portable — no assumptions about the layout, tooling, or language of the project it's installed in. A skill must work installed globally or dropped into any repo.
 
 ## Layout
 
 ```
-skills/<skill-name>/
-  SKILL.md            # required; frontmatter `name` + `description`, then the body
-  agents/openai.yaml  # optional; only for skills also published as OpenAI skills
+plugins/<plugin>/
+  .claude-plugin/
+    plugin.json         # the only source of truth for this plugin's version/author/license/keywords
+  skills/<skill-name>/
+    SKILL.md            # required; frontmatter `name` + `description`, then the body
+    agents/openai.yaml  # optional; only for skills also published as OpenAI skills
 .claude-plugin/
-  plugin.json         # the only source of truth for version/author/license/keywords
-  marketplace.json    # catalog entry only: name, source, description, category
+  marketplace.json      # catalog only: one entry per plugin with name, source, description, category
 ```
+
+Plugins are grouped by **activation scope**: the skills in a plugin are the ones a Profile or repo wants switched on together, because a plugin is the smallest unit that can be enabled or disabled. See ADR-0008.
 
 `agents/openai.yaml` carries the ChatGPT/Codex presentation layer (`display_name`, `short_description`, `icon`, `accent_color`) plus a `policy` block listing products and `allow_implicit_invocation`. Add it only when the skill is published to OpenAI hosts too; Claude Code ignores it. Set `allow_implicit_invocation: true` to match a Claude skill that is model-invoked.
 
 ## Adding Or Renaming A Skill
 
-1. Create `skills/<name>/SKILL.md`.
-2. Bump `version` in `.claude-plugin/plugin.json`. Installed copies only pick up new or changed skills on a version change, so bump it for content edits too — not just for new skills.
-3. Add the skill to the **Available skills** list in `README.md`, and to the `description` in `plugin.json`.
-4. Merge to `main`. The marketplace serves the default branch, so a skill on a feature branch is not installable.
+1. Pick the plugin by where the skill should be enabled. If it would be switched on in places no existing plugin is, create a new plugin: `plugins/<plugin>/.claude-plugin/plugin.json` plus an entry in `marketplace.json`. Regrouping later breaks installs, so place it right the first time.
+2. Create `plugins/<plugin>/skills/<name>/SKILL.md`.
+3. Bump `version` in that plugin's `plugin.json`, and only that one. Installed copies only pick up new or changed skills on a version change, so bump it for content edits too — not just for new skills.
+4. Add the skill under its plugin in the **Available skills** list in `README.md`, and to the `description` in its `plugin.json`.
+5. Merge to `main`. The marketplace serves the default branch, so a skill on a feature branch is not installable.
 
 ## Manifest Gotchas
 
 These are not obvious from the files, and one of them broke the marketplace once. Keep this list operational — the *why* behind the manifest shape lives in `docs/adr/`:
 
 - `marketplace.json` requires `name`, `owner`, and a `plugins` array. A top-level `skills` array is invalid and makes `/plugin marketplace add` fail outright.
-- `plugin.json` must **not** carry a `skills` field. Skills auto-scan from `skills/`; listing them explicitly mis-levels the manifest.
-- The plugin entry in `marketplace.json` uses `source: "./"` — the repo itself is the single bundled plugin, not one plugin per skill. See ADR-0001.
+- Each plugin entry in `marketplace.json` uses `source: "./plugins/<plugin>"`. A plugin cannot reach files outside its directory — `..` paths are rejected and only the plugin directory is cached — so a skill lives inside its one plugin, without symlinks. See ADR-0008.
+- `plugin.json` needs no `skills` field: each plugin discovers its own `skills/` directory.
+- There is no root `plugin.json`. The repo root is the marketplace, not a plugin.
 - A marketplace plugin entry needs only `name`, `source`, and `description` (plus optional `category` and `homepage`). Keep `version`, `author`, `license`, and `keywords` out of it — Claude Code reads those from the plugin's own `plugin.json`, and duplicating them there just creates two things to bump. See ADR-0002.
 
 ## Writing Skills
@@ -68,4 +77,4 @@ Single-context — a root `GLOSSARY.md` plus `docs/adr/`, both created lazily. S
 
 ### Deliverables and verification
 
-The deliverable is prose: `skills/<name>/SKILL.md`. There is no application, build, or test suite, so skills that assume compilable code map onto documents instead — a module is a skill directory, its interface is the `description` frontmatter, and verification means invoking the skill on a real task and judging the output. `/code-review`'s Standards axis reads `writing-for-agents` plus **Writing Skills** above. Closing checklist for any skill change lives in `docs/agents/issue-tracker.md`.
+The deliverable is prose: `plugins/<plugin>/skills/<name>/SKILL.md`. There is no application, build, or test suite, so skills that assume compilable code map onto documents instead — a module is a skill directory, its interface is the `description` frontmatter, and verification means invoking the skill on a real task and judging the output. `/code-review`'s Standards axis reads `writing-for-agents` plus **Writing Skills** above. Closing checklist for any skill change lives in `docs/agents/issue-tracker.md`.

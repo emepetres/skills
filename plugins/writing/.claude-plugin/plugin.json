@@ -1,0 +1,21 @@
+{
+  "name": "writing",
+  "description": "Skills for writing and communication: faithful translation of documents and technical content (faithful-translate) and polishing email drafts into clear professional messages (email-draft-polisher).",
+  "version": "1.0.0",
+  "author": {
+    "name": "Javier Carnero",
+    "email": "javier@carnero.net"
+  },
+  "homepage": "https://github.com/emepetres/skills",
+  "repository": "https://github.com/emepetres/skills",
+  "license": "MIT",
+  "keywords": [
+    "translation",
+    "localization",
+    "multilingual",
+    "markdown",
+    "document-conversion",
+    "email",
+    "writing"
+  ]
+}

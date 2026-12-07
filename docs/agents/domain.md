@@ -4,13 +4,13 @@ How the engineering skills should consume this repo's documentation when explori
 
 ## What this repo builds
 
-The deliverable is **prose, not code**: `skills/<name>/SKILL.md`, a document an agent reads at runtime. There is no application, no build, and no test suite. Skills that assume compilable code should map their vocabulary onto that:
+The deliverable is **prose, not code**: `plugins/<plugin>/skills/<name>/SKILL.md`, a document an agent reads at runtime. There is no application, no build, and no test suite. Skills that assume compilable code should map their vocabulary onto that:
 
 - A **module** is a skill directory. Its **interface** is the `description` frontmatter — the only part the agent sees before deciding to load it. Its **depth** is how much judgement the body carries behind that one line.
 - A **seam** is a skill boundary. Splitting reference out into a sibling file (`writing-for-agents`) is the local equivalent of extracting a module.
 - **Verification** is behavioural: invoke the skill on a real task and judge the output. `/tdd`'s red-green cycle becomes write-the-failing-case (a prompt the skill currently handles badly), then edit the skill until it handles it. `/code-review`'s Standards axis reads `writing-for-agents` plus the **Writing Skills** section of `AGENTS.md`.
 
-`AGENTS.md` at the root is the primary source for layout, manifest rules, and skill-authoring conventions. Read it before touching `skills/`, `.claude-plugin/`, or `README.md`.
+`AGENTS.md` at the root is the primary source for layout, manifest rules, and skill-authoring conventions. Read it before touching `plugins/`, `.claude-plugin/`, or `README.md`.
 
 ## Before exploring, read these
 
@@ -31,8 +31,10 @@ This is a **single-context** repo — one glossary, one ADR directory, both at t
 ├── docs/
 │   ├── adr/                       ← created lazily
 │   └── agents/                    ← this directory: skill configuration
-├── skills/<skill-name>/SKILL.md   ← the deliverables
-└── .claude-plugin/                ← plugin.json + marketplace.json
+├── plugins/<plugin>/
+│   ├── .claude-plugin/plugin.json ← this plugin's metadata and version
+│   └── skills/<skill-name>/SKILL.md ← the deliverables
+└── .claude-plugin/                ← marketplace.json
 ```
 
 If a skill ever grows its own vocabulary that conflicts with the root glossary, that's the signal to reach for a `GLOSSARY-MAP.md` and per-skill `GLOSSARY.md` files — not before.

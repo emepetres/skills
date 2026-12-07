@@ -38,10 +38,10 @@ Read it as in **Read an issue** above.
 
 Every ticket that adds, renames, or edits a skill carries the same closing checklist, from **Adding Or Renaming A Skill** in `AGENTS.md`. `/to-tickets` should write it into each ticket body; `/implement` should not close one without it:
 
-- [ ] `skills/<name>/SKILL.md` written or edited
-- [ ] `version` bumped in `.claude-plugin/plugin.json` — installed copies only pick up changes on a version bump, so content edits count too
+- [ ] `plugins/<plugin>/skills/<name>/SKILL.md` written or edited
+- [ ] `version` bumped in that plugin's `plugins/<plugin>/.claude-plugin/plugin.json` — installed copies only pick up changes on a version bump, so content edits count too
 - [ ] `README.md` **Available skills** list updated (new or renamed skills)
-- [ ] `description` in `plugin.json` updated (new or renamed skills)
+- [ ] `description` in the plugin's `plugin.json` updated (new or renamed skills)
 - [ ] Skill invoked on at least one real task, and the output judged — this repo has no test suite, so behaviour is the only evidence
 
 There is nothing to build or lint, so a ticket is done when the document behaves and the manifests agree with it.

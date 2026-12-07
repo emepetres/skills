@@ -1,5 +1,4 @@
 {
-  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "emepetres-skills",
   "owner": {
     "name": "Javier Carnero",
@@ -8,9 +7,16 @@
   "description": "Practical skills for everyday development and communication needs.",
   "plugins": [
     {
-      "name": "emepetres-skills",
-      "source": "./",
-      "description": "Everyday skills for translation, email writing, and setting up and trimming a Claude Code profile.",
+      "name": "harness",
+      "source": "./plugins/harness",
+      "description": "Set up a Claude Code profile on a new machine and trim what it loads into every session's initial context.",
+      "category": "productivity",
+      "homepage": "https://github.com/emepetres/skills"
+    },
+    {
+      "name": "writing",
+      "source": "./plugins/writing",
+      "description": "Faithful translation of documents and technical content, and polishing email drafts into clear professional messages.",
       "category": "productivity",
       "homepage": "https://github.com/emepetres/skills"
     }

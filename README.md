@@ -6,17 +6,32 @@ Practical skills for my everyday needs.
 
 ### Via Claude Code plugin marketplace (Recommended)
 
-Add this repo as a plugin marketplace, then install the plugin:
+Add this repo as a plugin marketplace, then install only the plugins you need:
 
 ```shell
 /plugin marketplace add emepetres/skills
-/plugin install emepetres-skills@emepetres-skills
+/plugin install writing@emepetres-skills
+/plugin install harness@emepetres-skills
 ```
 
-The plugin bundles every skill in this repo. Skills are namespaced under the
-plugin, so `faithful-translate` becomes `/emepetres-skills:faithful-translate`.
+Each plugin groups the skills you'd enable together (see **Available skills**). Every enabled plugin adds its skills to each session's initial context, so enable a plugin only in the profiles or repos that use it. A repo can switch off a plugin your profile enables by setting it to `false` under `enabledPlugins` in its `.claude/settings.json`.
+
+Skills are namespaced under their plugin, so `faithful-translate` becomes `/writing:faithful-translate`.
 
 To pick up new versions later, run `/plugin marketplace update emepetres-skills`.
+
+### Migrating from `emepetres-skills`
+
+The single `emepetres-skills` plugin was split into `harness` and `writing`. Uninstall the old one and install the plugins you want:
+
+```shell
+/plugin uninstall emepetres-skills@emepetres-skills
+/plugin marketplace update emepetres-skills
+/plugin install writing@emepetres-skills
+/plugin install harness@emepetres-skills
+```
+
+Update any `/emepetres-skills:<skill>` invocations, and any `emepetres-skills@emepetres-skills` keys in `enabledPlugins`, to the new plugin names.
 
 ### Via NPM Installer
 
@@ -34,10 +49,15 @@ Then:
 
 ## Available skills
 
-Current installable skills in this repo:
+Current installable skills in this repo, by plugin:
+
+**`writing`**
 
 - `faithful-translate` — translate documents and technical content between languages faithfully.
 - `email-draft-polisher` — rewrite drafts, ideas, or threads into clear, cordial, professional emails.
+
+**`harness`**
+
 - `setup-claude-code` — set up or refresh the Claude Code profile: the `~/.claude-code` config clone, the `claude-code` launcher, and the `ccc` shortcut. Invoke it by name.
 - `kill-bloat` — measure what the active Claude Code profile loads into every session's initial context, and switch off (or back on) what you don't use. Invoke it by name.
 
@@ -49,13 +69,13 @@ Current installable skills in this repo:
 
    ```shell
    claude plugin marketplace add emepetres/skills
-   claude plugin install emepetres-skills@emepetres-skills
+   claude plugin install harness@emepetres-skills
    ```
 
 2. Start a new session — `claude` in a terminal, or a local session in the Desktop app's Code tab — and run:
 
    ```shell
-   /emepetres-skills:setup-claude-code
+   /harness:setup-claude-code
    ```
 
    If a session was already open, run `/reload-plugins` first.
@@ -66,4 +86,4 @@ Rerun step 2 at any time to refresh the profile. It pulls the latest config and 
 
 ## Manual install
 
-If you prefer, you can also copy a skill directory from `skills/` into your agent's local skills directory and reload the agent.
+If you prefer, you can also copy a skill directory from `plugins/<plugin>/skills/` into your agent's local skills directory and reload the agent.

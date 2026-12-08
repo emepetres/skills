@@ -12,6 +12,7 @@ Add this repo as a plugin marketplace, then install only the plugins you need:
 /plugin marketplace add emepetres/skills
 /plugin install writing@emepetres-skills
 /plugin install harness@emepetres-skills
+/plugin install engineering@emepetres-skills
 ```
 
 Each plugin groups the skills you'd enable together (see **Available skills**). Every enabled plugin adds its skills to each session's initial context, so enable a plugin only in the profiles or repos that use it. A repo can switch off a plugin your profile enables by setting it to `false` under `enabledPlugins` in its `.claude/settings.json`.
@@ -61,6 +62,10 @@ Current installable skills in this repo, by plugin:
 - `setup-claude-code` — set up or refresh the Claude Code profile: the `~/.claude-code` config clone, the `claude-code` launcher, and the `ccc` shortcut. Invoke it by name.
 - `kill-bloat` — measure what the active Claude Code profile loads into every session's initial context, and switch off (or back on) what you don't use. Invoke it by name.
 
+**`engineering`**
+
+- `prune-steering` — prune a repo's steering files (`AGENTS.md`, `CLAUDE.md` and what they point to) down to the lines that change the agent's behaviour. Invoke it by name, optionally with the files to prune.
+
 ## Setting up a new machine
 
 `setup-claude-code` gives a fresh machine the Claude Code profile. It needs `git` and the Claude Code CLI (`claude`) on `PATH`. On Windows, that means Git for Windows, which Claude Code requires anyway.
@@ -87,3 +92,7 @@ Rerun step 2 at any time to refresh the profile. It pulls the latest config and 
 ## Manual install
 
 If you prefer, you can also copy a skill directory from `plugins/<plugin>/skills/` into your agent's local skills directory and reload the agent.
+
+## Credits
+
+`prune-steering` and `kill-bloat` build on the context-pruning lessons of the AI Hero course by Matt Pocock. `prune-steering` also draws on the `retro` skill from [mattpocock/skills](https://github.com/mattpocock/skills).

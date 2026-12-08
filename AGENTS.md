@@ -8,6 +8,7 @@ Current plugins and their skills:
 
 - `harness`: `setup-claude-code`, `kill-bloat`
 - `writing`: `faithful-translate`, `email-draft-polisher`
+- `engineering`: `prune-steering`
 
 Keep every skill portable — no assumptions about the layout, tooling, or language of the project it's installed in. A skill must work installed globally or dropped into any repo.
 
@@ -52,8 +53,7 @@ Follow `writing-for-agents` (Matt Pocock's skills plugin) for the document mecha
 
 Repo-specific conventions on top of it:
 
-- Skills here are model-invoked: omit `disable-model-invocation`, and write the `description` for the agent, carrying only genuinely distinct trigger branches.
-- Skills that change the user's machine (home directory, `PATH`, shell profiles) are user-invoked instead: set `disable-model-invocation: true` and write the `description` as a one-line summary for the human. See ADR-0005.
+- Skills here are user-invoked: set `disable-model-invocation: true` and write the `description` as a one-line summary for the human. See ADR-0009.
 - Keep everything in `SKILL.md` until it stops being legible, then split reference into a sibling file and point at it. No skill here needs that yet.
 - Add scripts only for deterministic, repeated operations — validation, formatting, explicit error handling.
 

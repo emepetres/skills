@@ -1,5 +1,7 @@
 # Skills are model-invoked by default
 
+Superseded by ADR-0009.
+
 Every skill here omits `disable-model-invocation`, so the agent may reach for it on its own rather than waiting to be asked by name. The alternative — explicit invocation only — is more predictable but requires the user to remember a skill exists at the moment it would help, which defeats the purpose of skills aimed at everyday recurring work.
 
 ## Consequences

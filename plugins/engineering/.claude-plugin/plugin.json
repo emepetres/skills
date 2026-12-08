@@ -1,0 +1,19 @@
+{
+  "name": "engineering",
+  "description": "Skills for software development: pruning a repo's steering files (AGENTS.md, CLAUDE.md and what they point to) down to the lines that change the agent's behaviour (prune-steering).",
+  "version": "1.0.0",
+  "author": {
+    "name": "Javier Carnero",
+    "email": "javier@carnero.net"
+  },
+  "homepage": "https://github.com/emepetres/skills",
+  "repository": "https://github.com/emepetres/skills",
+  "license": "MIT",
+  "keywords": [
+    "agents-md",
+    "claude-md",
+    "context",
+    "steering",
+    "pruning"
+  ]
+}

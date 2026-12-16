@@ -56,6 +56,7 @@ Current installable skills in this repo, by plugin:
 
 - `faithful-translate` — translate documents and technical content between languages faithfully.
 - `email-draft-polisher` — rewrite drafts, ideas, or threads into clear, cordial, professional emails.
+- `espanol-natural` — write and rewrite Spanish (Spain) that reads naturally, for the rest of the session. The skill itself is in Spanish. Invoke it by name.
 
 **`harness`**
 

@@ -1,7 +1,7 @@
 {
   "name": "writing",
-  "description": "Skills for writing and communication: faithful translation of documents and technical content (faithful-translate) and polishing email drafts into clear professional messages (email-draft-polisher).",
-  "version": "1.0.0",
+  "description": "Skills for writing and communication: faithful translation of documents and technical content (faithful-translate), polishing email drafts into clear professional messages (email-draft-polisher), and writing natural Spanish from Spain (espanol-natural).",
+  "version": "1.1.0",
   "author": {
     "name": "Javier Carnero",
     "email": "javier@carnero.net"
@@ -16,6 +16,7 @@
     "markdown",
     "document-conversion",
     "email",
+    "spanish",
     "writing"
   ]
 }

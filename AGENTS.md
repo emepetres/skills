@@ -7,7 +7,7 @@ Personal skills for everyday work, distributed two ways: as a Claude Code plugin
 Current plugins and their skills:
 
 - `harness`: `setup-claude-code`, `kill-bloat`
-- `writing`: `faithful-translate`, `email-draft-polisher`
+- `writing`: `faithful-translate`, `email-draft-polisher`, `espanol-natural`
 - `engineering`: `prune-steering`
 
 Keep every skill portable — no assumptions about the layout, tooling, or language of the project it's installed in. A skill must work installed globally or dropped into any repo.
@@ -21,6 +21,7 @@ plugins/<plugin>/
   skills/<skill-name>/
     SKILL.md            # required; frontmatter `name` + `description`, then the body
     agents/openai.yaml  # optional; only for skills also published as OpenAI skills
+    CREDITS.md          # only for derived skills; never mentioned in SKILL.md
 .claude-plugin/
   marketplace.json      # catalog only: one entry per plugin with name, source, description, category
 ```
@@ -59,7 +60,7 @@ Repo-specific conventions on top of it:
 
 ## Licensing
 
-Root license is MIT under Javier Carnero. If a skill derives from another repo, preserve that upstream license and copyright inside the skill directory, and name the source at the top of its `SKILL.md`.
+Root license is MIT under Javier Carnero. If a skill derives from another repo, name the source and its authors in a `CREDITS.md` inside the skill directory, and preserve any upstream license and copyright in a `LICENSE` beside it. Keep both out of `SKILL.md`. See ADR-0004.
 
 ## Agent skills
 

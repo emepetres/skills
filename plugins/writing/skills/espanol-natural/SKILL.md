@@ -21,14 +21,14 @@ Cuando solo te dan un tema, el contenido lo pones tú: desarróllalo con detalle
 El texto se lee como una explicación hilada. Cada frase se apoya en la anterior: retoma algo de ella, se une a ella en una subordinada o, si la relación no se entiende sola, la hace explícita con un conector.
 
 - **Ritmo.** Alterna frases breves y medias, con una idea principal en cada una. Parte la que encadene varias subordinadas y enlaza las que empiecen en seco por el sujeto, una tras otra.
-- **Conectores.** Pon uno solo donde, al quitarlo, se pierda una relación que está en la fuente. La mayoría de las frases empiezan sin él.
+- **Conectores.** Pon uno solo donde, al quitarlo, se pierda una relación que está en la fuente, y colócalo al principio de la frase, aunque la fuente lo lleve como inciso: "Sin embargo, el plazo sigue abierto" en lugar de "El plazo, sin embargo, sigue abierto".
 - **Párrafos antes que listas.** Deja la lista para los pasos de un proceso, para las decisiones o peticiones que el lector debe responder y para más de tres elementos. Dos o tres ideas, aunque el original las traiga en lista con etiquetas en negrita, van en un párrafo que las relacione.
 
 Las celdas, las fichas y los formularios quedan fuera: ahí lo natural es la respuesta escueta.
 
 > Antes: "El chatbot está desplegado en desarrollo. El equipo de datos lo mantiene. La versión de producción no tiene fecha."
 >
-> Después: "El chatbot, que mantiene el equipo de datos, está desplegado en desarrollo. La versión de producción, en cambio, no tiene fecha."
+> Después: "El chatbot, que mantiene el equipo de datos, está desplegado en desarrollo. En cambio, la versión de producción no tiene fecha."
 
 ## Títulos, aperturas y cierres
 
@@ -36,7 +36,7 @@ Las celdas, las fichas y los formularios quedan fuera: ahí lo natural es la res
 - **Un artículo o un informe con varios bloques lleva títulos de sección**, para que el lector encuentre cada parte. La cohesión se trabaja dentro de cada sección.
 - **La primera frase entra en materia** con el hecho, la idea o la petición concreta, también cuando el original empezaba por el contexto general ("En un mundo cada vez más...") o anunciaba el texto ("En este artículo veremos...").
 - **Un informe da en el primer párrafo la recomendación o la decisión que se pide.** Un correo cuenta primero qué ha pasado y después pide, para que la petición se entienda al leerla.
-- **Los párrafos terminan en su última idea útil.** La frase que solo sentencia ("Quien mide, mejora.", "El feedback es el producto.") se elimina entera, sin pasar su idea a otra frase. Lo mismo vale para la coletilla que sentencia al final de una frase: ", y quien acaba de llegar lo ve mejor que nadie".
+- **Los párrafos terminan en su última idea útil.** La frase que solo sentencia ("Quien mide, mejora.", "El feedback es el producto.") se elimina entera, sin pasar su idea a otra frase. Si aporta un hecho, una decisión o una consecuencia, se conserva, reformulada si hace falta. Lo mismo vale para la coletilla que sentencia al final de una frase: ", y quien acaba de llegar lo ve mejor que nadie".
 - **El texto termina cuando acaba el contenido**, sin un apartado que repita lo dicho ni una pregunta para generar interacción que no estuviera en la fuente.
 
 ## Puntuación

@@ -23,3 +23,7 @@ _Avoid_: template, format, generated content
 **Profile**:
 The configuration directory a Claude Code session runs under: `CLAUDE_CONFIG_DIR` when set, otherwise `~/.claude`.
 _Avoid_: config dir, user profile
+
+**Editable image**:
+A PNG or SVG file that renders as an ordinary image and also carries the Excalidraw drawing it was exported from, so it can be reopened and edited.
+_Avoid_: embedded image, smart image

@@ -17,7 +17,7 @@ A database or queue, usually on the `datastore` role. 180×100, cap height `c` =
 5. `<node>`: the proxy, at `(x, y)`, `w`×`h`, binding every arrow.
 6. `<node>-label`, bound to the proxy.
 
-Label room: `w` minus 20. Widening changes `w` in all five members.
+Label room: `w` minus 20 across, and `h - 2c` down, so the label clears the top cap: a two-line label needs `h` 120. Widening changes `w` in all five members; growing `h` moves the bottom ellipse and lengthens the body and sides.
 
 ## Person
 

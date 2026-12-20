@@ -4,14 +4,14 @@ Recipes for a brief whose **Type** is `mindmap`. They replace `layout.md`'s flow
 
 ## Topics
 
-- **Root** `<root>`: a box on the `node` role, 180×80 or wider for its label, with its centre at the drawing's centre.
+- **Root** `<root>`: a box on the `node` role, 180×80 or wider for its label. Its centre is the origin every column and row is measured from.
 - **First-level branches**: boxes 180×80, the `node` shape with the branch's colour as fill. Split them between the sides: the first half (rounded up) on the right, top to bottom, the rest on the left, bottom to top, so the map reads clockwise from the top right.
 - **Deeper topics**: boxes 180×60, each filled with its first-level branch's colour.
 - **Colours**: each first-level branch takes the next colour from the style's `branches`, in order, skipping any colour equal to the root's fill; past the last colour, the list starts again. Every topic below it takes the same fill.
 
 ## Placement
 
-- **Columns**: one per level on each side. The level-1 column's centre sits 280 px from the root's centre, each deeper column 260 px further out; a widened box pushes every column outside it out by the same amount.
+- **Columns**: one per level on each side. The level-1 column's centre sits 280 px from the root's centre, each deeper column 260 px further out; a box wider than its default pushes every column outside it out by its extra width.
 - **Rows**: each topic owns a vertical slot. A topic with no children takes its height plus 20 px; a topic with children takes the sum of their slots, and sits centred on them. Neighbouring first-level slots on one side sit 40 px apart. Each side's stack is centred on the root's centre.
 
 ## Branches

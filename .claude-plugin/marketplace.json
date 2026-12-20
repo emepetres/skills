@@ -16,7 +16,7 @@
     {
       "name": "writing",
       "source": "./plugins/writing",
-      "description": "Faithful translation of documents and technical content, and polishing email drafts into clear professional messages.",
+      "description": "Faithful translation of documents and technical content, polishing email drafts into clear professional messages, and drawing diagrams as editable images that reopen in Excalidraw.",
       "category": "productivity",
       "homepage": "https://github.com/emepetres/skills"
     },
@@ -24,13 +24,6 @@
       "name": "engineering",
       "source": "./plugins/engineering",
       "description": "Prune a repo's steering files (AGENTS.md, CLAUDE.md and what they point to) down to the lines that change the agent's behaviour.",
-      "category": "development",
-      "homepage": "https://github.com/emepetres/skills"
-    },
-    {
-      "name": "diagrams",
-      "source": "./plugins/diagrams",
-      "description": "Draw schematic diagrams as editable images: PNG or SVG files that render anywhere and reopen editable in Excalidraw.",
       "category": "development",
       "homepage": "https://github.com/emepetres/skills"
     }

@@ -7,9 +7,8 @@ Personal skills for everyday work, distributed two ways: as a Claude Code plugin
 Current plugins and their skills:
 
 - `harness`: `setup-claude-code`, `kill-bloat`
-- `writing`: `faithful-translate`, `email-draft-polisher`
+- `writing`: `faithful-translate`, `email-draft-polisher`, `draw`
 - `engineering`: `prune-steering`
-- `diagrams`: `excalidraw`
 
 Keep every skill portable — no assumptions about the layout, tooling, or language of the project it's installed in. A skill must work installed globally or dropped into any repo.
 

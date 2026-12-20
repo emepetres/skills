@@ -13,7 +13,6 @@ Add this repo as a plugin marketplace, then install only the plugins you need:
 /plugin install writing@emepetres-skills
 /plugin install harness@emepetres-skills
 /plugin install engineering@emepetres-skills
-/plugin install diagrams@emepetres-skills
 ```
 
 Each plugin groups the skills you'd enable together (see **Available skills**). Every enabled plugin adds its skills to each session's initial context, so enable a plugin only in the profiles or repos that use it. A repo can switch off a plugin your profile enables by setting it to `false` under `enabledPlugins` in its `.claude/settings.json`.
@@ -57,6 +56,7 @@ Current installable skills in this repo, by plugin:
 
 - `faithful-translate` — translate documents and technical content between languages faithfully.
 - `email-draft-polisher` — rewrite drafts, ideas, or threads into clear, cordial, professional emails.
+- [`draw`](docs/skills/draw/README.md) — draw a diagram as an editable image: a `*.excalidraw.png` (default) or `*.excalidraw.svg` that renders anywhere and reopens editable in excalidraw.com and the VS Code Excalidraw extension. Needs Node.js 22.2+ and an installed Chrome, Edge, Chromium or Firefox. Invoke it by name with what to draw and where to put it.
 
 **`harness`**
 
@@ -66,10 +66,6 @@ Current installable skills in this repo, by plugin:
 **`engineering`**
 
 - `prune-steering` — prune a repo's steering files (`AGENTS.md`, `CLAUDE.md` and what they point to) down to the lines that change the agent's behaviour. Invoke it by name, optionally with the files to prune.
-
-**`diagrams`**
-
-- [`excalidraw`](docs/skills/excalidraw/README.md) — draw a diagram as an editable image: a `*.excalidraw.png` (default) or `*.excalidraw.svg` that renders anywhere and reopens editable in excalidraw.com and the VS Code Excalidraw extension. Needs Node.js 22.2+ and an installed Chrome, Edge, Chromium or Firefox. Invoke it by name with what to draw and where to put it.
 
 ## Setting up a new machine
 

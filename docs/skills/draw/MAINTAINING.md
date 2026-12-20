@@ -1,6 +1,6 @@
-# Maintaining `excalidraw`
+# Maintaining `draw`
 
-The skill lives in `plugins/diagrams/skills/excalidraw/`; `scripts/` below means its `scripts/`. The examples in `examples/` are the skill's regression set: each one's prompt sits under it in `README.md`, and each image carries its own Excalidraw scene. A change below is done when every example it names has been redone and looked at.
+The skill lives in `plugins/writing/skills/draw/`; `scripts/` below means its `scripts/`. The examples in `examples/` are the skill's regression set: each one's prompt sits under it in `README.md`, and each image carries its own Excalidraw scene. A change below is done when every example it names has been redone and looked at.
 
 ## Pins
 

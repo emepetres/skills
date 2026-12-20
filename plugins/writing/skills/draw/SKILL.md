@@ -1,11 +1,11 @@
 ---
-name: excalidraw
+name: draw
 description: Draw a diagram as an editable image, a PNG or SVG that renders anywhere and reopens editable in Excalidraw.
 disable-model-invocation: true
 argument-hint: "<what to draw> [target path]"
 ---
 
-# Excalidraw
+# Draw
 
 Part of `scripts/scene.mjs` (the bound-text layout in `fit`) is ported from [Excalidraw](https://github.com/excalidraw/excalidraw), MIT: see `LICENSE-excalidraw`.
 

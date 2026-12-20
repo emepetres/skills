@@ -1,5 +1,5 @@
 interface:
-  display_name: Excalidraw
+  display_name: Draw
   short_description: Draw a diagram as an image that reopens editable in Excalidraw.
   icon: pencil
   accent_color: '#6965DB'

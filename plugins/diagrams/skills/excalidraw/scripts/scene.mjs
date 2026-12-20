@@ -8,6 +8,8 @@
 //                                    carries to <scene>, losslessly, one element per line with `files` last.
 //   move <scene> <ids> <dx> <dy>     Translates the comma-separated elements and their bound text, in place.
 //                                    Re-anchors only the first and last point of each arrow bound to them.
+//   icon <scene> <node> <source>     Puts an icon in the top-left corner of a rectangle node, in place. <source> is
+//                                    a Lucide name, an .svg path, a pinned https://cdn.jsdelivr.net URL, or none.
 //
 // The chunk mirrors upstream encodePngMetadata (packages/excalidraw/data/image.ts):
 // keyword application/vnd.excalidraw+json, text = JSON of
@@ -15,12 +17,14 @@
 // tEXt is Latin-1, so the encoded form is the one that keeps non-ASCII labels intact.
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import * as zlib from "node:zlib"; // a namespace import, so Node without zlib.crc32 still reaches the version check
 
 const USAGE = [
   "usage: scene.mjs embed <png> <scene>",
   "       scene.mjs extract <image|.excalidraw> <scene>",
   "       scene.mjs move <scene> <ids> <dx> <dy>",
+  "       scene.mjs icon <scene> <node> <lucide-name|svg-path|jsdelivr-url|none>",
 ].join("\n");
 const KEY = "application/vnd.excalidraw+json";
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -166,6 +170,7 @@ function move(scenePath, idList, dxText, dyText) {
   };
   for (const element of scene.elements) {
     if (movedShapes.has(element.id) || whole.has(element.id)) translate(element);
+    else if (element.type === "image" && movedShapes.has(element.id.replace(/-icon$/, ""))) translate(element);
     else if (element.type === "text" && (movedShapes.has(element.containerId) || whole.has(element.containerId))) translate(element);
   }
 
@@ -200,6 +205,102 @@ function move(scenePath, idList, dxText, dyText) {
     }
   }
   writeFileSync(scenePath, serialize(scene));
+}
+
+// icon: the image element <node>-icon plus one `files` entry per distinct SVG.
+// A failure leaves the scene untouched; the caller draws the node without its icon.
+const ICON = { slot: 20, inset: 8, maxBytes: 100_000 };
+const LUCIDE = "1.94.0"; // the lucide-static pin
+
+async function icon(scenePath, nodeId, source) {
+  const scene = parseScene(readFileSync(scenePath, "utf8"), scenePath);
+  const node = scene.elements.find((element) => element.id === nodeId);
+  const noIcon = (reason) => new Refusal(`no icon on ${nodeId}: ${reason}; the scene is unchanged`);
+  if (!node) throw noIcon(`no element with id ${nodeId} in ${scenePath}`);
+  if (source === "none") {
+    removeIcon(scene, nodeId);
+    writeFileSync(scenePath, serialize(scene));
+    return console.log(`${nodeId} has no icon`);
+  }
+  if (node.type !== "rectangle") throw noIcon(`it is a ${node.type}, and icons go on rectangles only`);
+
+  const label = scene.elements.find((element) => element.type === "text" && element.containerId === nodeId);
+  const svg = normalizeSvg(await iconSource(source, noIcon), label?.strokeColor ?? "#1e1e1e", noIcon);
+  const dataURL = `data:image/svg+xml;base64,${Buffer.from(svg.text, "utf8").toString("base64")}`;
+  const fileId = createHash("sha1").update(dataURL).digest("hex");
+  scene.files = scene.files && typeof scene.files === "object" ? scene.files : {};
+  scene.files[fileId] ??= { mimeType: "image/svg+xml", id: fileId, dataURL, created: Date.now() };
+
+  const scale = ICON.slot / Math.max(svg.width, svg.height);
+  const [width, height] = [round(svg.width * scale), round(svg.height * scale)];
+  const image = {
+    id: `${nodeId}-icon`, type: "image",
+    x: round(node.x + ICON.inset + (ICON.slot - width) / 2), y: round(node.y + ICON.inset + (ICON.slot - height) / 2), width, height,
+    fileId, status: "saved", scale: [1, 1], crop: null, strokeColor: "transparent", backgroundColor: "transparent",
+    roughness: 0, groupIds: [...(node.groupIds ?? [])], frameId: node.frameId ?? null, locked: node.locked ?? false,
+  };
+  removeIcon(scene, nodeId);
+  const after = Math.max(scene.elements.indexOf(node), scene.elements.indexOf(label));
+  scene.elements.splice(after + 1, 0, image);
+  writeFileSync(scenePath, serialize(scene));
+  console.log(`added ${image.id}`);
+}
+
+// Removes <node>-icon and its file, unless another image still uses that file.
+function removeIcon(scene, nodeId) {
+  const old = scene.elements.find((element) => element.id === `${nodeId}-icon`);
+  if (!old) return;
+  scene.elements.splice(scene.elements.indexOf(old), 1);
+  if (!scene.elements.some((element) => element.fileId === old.fileId)) delete scene.files?.[old.fileId];
+}
+
+// A source is a URL, a path to an .svg, or a Lucide name; URLs must be cdn.jsdelivr.net, pinned to x.y.z or a commit.
+async function iconSource(source, noIcon) {
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(source)) {
+    const url = URL.canParse(source) ? new URL(source) : null;
+    if (url?.protocol !== "https:" || url.hostname !== "cdn.jsdelivr.net") throw noIcon(`${source} is not on https://cdn.jsdelivr.net, the only host icons come from`);
+    if (!/@(\d+\.\d+\.\d+(-[\w.]+)?|[0-9a-f]{7,40})\//.test(url.pathname)) throw noIcon(`${source} is not pinned with @x.y.z or @<commit>`);
+    return fetchSvg(source, noIcon);
+  }
+  if (/\.svg$/i.test(source) || /[\\/]/.test(source)) {
+    try {
+      return readFileSync(source, "utf8");
+    } catch (error) {
+      throw noIcon(`can't read ${source}: ${error.code ?? error.message}`);
+    }
+  }
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(source)) throw noIcon(`${source} is neither a Lucide name, an .svg path nor a jsDelivr URL`);
+  return fetchSvg(`https://cdn.jsdelivr.net/npm/lucide-static@${LUCIDE}/icons/${source}.svg`, noIcon, `${source} is not a Lucide icon`);
+}
+
+async function fetchSvg(url, noIcon, notFound = `${url} was not found`) {
+  let response;
+  try {
+    response = await fetch(url, { signal: AbortSignal.timeout(15_000), redirect: "error" });
+  } catch (error) {
+    throw noIcon(`couldn't fetch ${url} (${error.cause?.code ?? error.name}); offline?`);
+  }
+  if (response.status === 404) throw noIcon(notFound);
+  if (!response.ok) throw noIcon(`fetching ${url} gave HTTP ${response.status}`);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length > ICON.maxBytes) throw noIcon(`the SVG is over ${ICON.maxBytes / 1000} KB`);
+  return bytes.toString("utf8");
+}
+
+// Validates the SVG, gives its root element width/height (from the viewBox, else its own), and paints currentColor in ink.
+function normalizeSvg(text, ink, noIcon) {
+  if (Buffer.byteLength(text, "utf8") > ICON.maxBytes) throw noIcon(`the SVG is over ${ICON.maxBytes / 1000} KB`);
+  const body = text.replace(/^\uFEFF/, "").replace(/<\?xml[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE[^>]*>/g, "").trim();
+  const root = body.match(/^<svg\b[^>]*>/);
+  if (!root || !/<\/svg>$/.test(body)) throw noIcon("the source is not an SVG");
+  if (/<script\b/i.test(body)) throw noIcon("the SVG carries a script");
+  const attribute = (name) => root[0].match(new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`))?.[1];
+  const viewBox = attribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
+  const pixels = (value) => (/^\s*[\d.]+\s*(px)?\s*$/.test(value ?? "") ? Number.parseFloat(value) : NaN);
+  const [width, height] = viewBox?.length === 4 && viewBox[2] > 0 && viewBox[3] > 0 ? viewBox.slice(2) : [pixels(attribute("width")), pixels(attribute("height"))];
+  if (!(width > 0 && height > 0)) throw noIcon("the SVG has no viewBox and no width/height in px to size it by");
+  const tag = root[0].replace(/\s(width|height)\s*=\s*(["'])[^"']*\2/g, "").replace(/^<svg\b/, `<svg width="${width}" height="${height}"`);
+  return { text: (tag + body.slice(root[0].length)).replace(/currentColor/gi, ink), width, height };
 }
 
 const box = (element) => ({ x: element.x, y: element.y, width: element.width, height: element.height });
@@ -254,13 +355,14 @@ const COMMANDS = {
   embed: [embed, 2],
   extract: [extract, 2],
   move: [move, 4],
+  icon: [icon, 3],
 };
 
 const [command, ...args] = process.argv.slice(2);
 const [run, arity] = COMMANDS[command] ?? [];
 if (!run || args.length !== arity) fail(USAGE);
 try {
-  run(...args);
+  await run(...args);
 } catch (error) {
   fail(error instanceof Refusal || error.code ? error.message : error.stack);
 }

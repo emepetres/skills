@@ -40,4 +40,4 @@ The renderer centres an arrow's label on the midpoint of its path and ignores th
 
 ## Arrows
 
-Polylines only, straight or elbowed, as **Arrows** in `SKILL.md` describes. The midpoint rule and the corridors both depend on it.
+Polylines only, straight or elbowed, as **Arrows** in `SKILL.md` describes; a mind map's branches are the one exception (`types/mindmap.md`). The midpoint rule and the corridors both depend on it.

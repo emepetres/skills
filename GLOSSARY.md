@@ -36,6 +36,10 @@ _Avoid_: theme, palette, template
 A kind of concept that a diagram style gives its own look, such as a datastore, an actor or a note.
 _Avoid_: role, element type, node type
 
+**Chart**:
+A drawing whose geometry encodes numeric values, such as the length of a bar, the angle of a pie slice or the position of a point. A diagram shows concepts and their relations instead.
+_Avoid_: graph, plot, data diagram
+
 **Excalidraw scene**:
 The Excalidraw data a drawing is made of: its elements, its settings and any embedded files. An editable image carries one.
 _Avoid_: scene, drawing JSON, diagram source

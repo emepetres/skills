@@ -1,8 +1,8 @@
 # draw
 
-Draws and edits schematic diagrams as **editable images**: a `*.excalidraw.png` or `*.excalidraw.svg` that renders as an ordinary image in GitHub, VS Code's Markdown preview and HTML, and carries its Excalidraw scene, so excalidraw.com and the VS Code Excalidraw extension reopen it editable. One file is the whole diagram: there is no `.excalidraw` source to keep in sync with an export.
+Draws and edits schematic diagrams and simple charts as **editable images**: a `*.excalidraw.png` or `*.excalidraw.svg` that renders as an ordinary image in GitHub, VS Code's Markdown preview and HTML, and carries its Excalidraw scene, so excalidraw.com and the VS Code Excalidraw extension reopen it editable. One file is the whole diagram: there is no `.excalidraw` source to keep in sync with an export.
 
-It covers flowcharts, dependency and architecture diagrams, sequence, class, ER, swimlane (BPMN-lite), mind map, DFD and C4 diagrams, and edits any Excalidraw drawing, whoever made it.
+It covers flowcharts, dependency and architecture diagrams, sequence, class, ER, swimlane (BPMN-lite), mind map, DFD and C4 diagrams; bar, line, function, scatter and pie charts, and others built from the same parts; and edits any Excalidraw drawing, whoever made it.
 
 Part of the `writing` plugin.
 
@@ -30,6 +30,7 @@ Invoke it with what to draw and where to put it:
 - **Edit**: name an existing editable image (or a plain `.excalidraw` file) and the change. The skill patches the drawing by element id, so everything you didn't mention stays where it was, including your own retouches. Each retouch is a fresh request: the image carries all the state.
 - **Format**: PNG by default, at 2× scale on an opaque background. A name ending in `.excalidraw.svg` gives SVG. An edit keeps the file's name and format.
 - Ask for a **highlight**, a **legend**, an icon on a node (any [Lucide](https://lucide.dev) name, an `.svg` path, a pinned `cdn.jsdelivr.net` URL, or `none`), or a cylinder, person, parallelogram, hexagon or document shape when you need one.
+- **Charts**: give the numbers in the request or point at a data file; a function goes as its expression and range. The skill asks for missing data rather than inventing it. Values are stored in the drawing, so "set Q3 to 150" later redraws the bars and axes to match.
 - Above about 30 nodes, the skill offers to split the diagram into an overview plus detail diagrams. You choose.
 
 The drawing work runs in a subagent, so it stays out of your conversation. It writes the Excalidraw scene, lints it with `@excalidraw/cli check`, renders it and looks at the render, for up to 3 rounds, then hands over the image with any issues it couldn't fix, named by element id.
@@ -142,6 +143,60 @@ Each image below was drawn by the skill from the prompt under it, with no hand t
 /writing:draw a C4 container diagram of our newsletter platform into docs/skills/draw/examples/c4. People: Subscriber and Editor. Inside the Newsletter platform: Web app (Next.js), Admin SPA (Vue), API (Node.js), Mailer worker (Go) and the Content database (PostgreSQL). Outside: Email provider (Amazon SES). The Subscriber signs up through the Web app; the Editor writes issues in the Admin SPA; both front ends call the API over HTTPS/JSON. The API reads and writes the Content database over SQL and queues send jobs for the Mailer worker, which sends emails through the Email provider over SMTP. The Email provider delivers the emails to the Subscriber.
 ```
 
+### Grouped bar chart
+
+![Grouped bar chart](examples/chart-bars.excalidraw.png)
+
+```text
+/writing:draw a bar chart of quarterly revenue into docs/skills/draw/examples/chart-bars, titled "Revenue by quarter", y axis "k€". 2025: Q1 120, Q2 95, Q3 140, Q4 160. 2026: Q1 135, Q2 110, Q3 150, Q4 185. Show the values on the bars.
+```
+
+### Horizontal bar chart
+
+![Horizontal bar chart](examples/chart-hbars.excalidraw.png)
+
+```text
+/writing:draw a horizontal bar chart of where our last sprint went into docs/skills/draw/examples/chart-hbars, titled "Where the sprint went", in hours, largest first: "Feature development" 42, "Code review and pair programming" 18, "Meetings and planning ceremonies" 12, "Fixing bugs reported in production" 9, "Documentation" 5.
+```
+
+### Function plot
+
+![Function plot](examples/chart-function.excalidraw.png)
+
+```text
+/writing:draw sin(x) and cos(x) for x from 0 to 2π into docs/skills/draw/examples/chart-function, titled "sin and cos", with x ticks at multiples of π/2.
+```
+
+### Scatter plot
+
+![Scatter plot](examples/chart-scatter.excalidraw.png)
+
+```text
+/writing:draw a scatter plot into docs/skills/draw/examples/chart-scatter, titled "Team size vs deploys", x axis "Team size", y axis "Deploys per week". Points: (2, 3), (3, 5), (3, 4), (4, 7), (5, 6), (5, 9), (6, 8), (7, 11), (7, 9), (8, 12), (9, 10), (10, 14), (11, 13), (12, 15), (14, 16).
+```
+
+### Pie chart
+
+![Pie chart](examples/chart-pie.excalidraw.png)
+
+```text
+/writing:draw a pie chart of our March cloud bill into docs/skills/draw/examples/chart-pie, titled "Cloud bill, March", in dollars: Compute 4200, Database 2600, Storage 1800, Networking 900, Monitoring 250.
+```
+
+### Editing a chart
+
+Before: the grouped bar chart above.
+
+![The bar chart before the edit](examples/chart-edit-before.excalidraw.png)
+
+After: the new value is past the old scale's top, so the skill redrew the ticks, every bar and every value label to the new scale, keeping their ids.
+
+![The same chart after the edit](examples/chart-edit.excalidraw.png)
+
+```text
+/writing:draw in docs/skills/draw/examples/chart-edit.excalidraw.png, set 2026 Q4 to 240.
+```
+
 ### Editing a hand-made drawing
 
 Before: a sketch drawn by hand in excalidraw.com, with free-text labels, random ids and old-style arrow bindings.
@@ -162,7 +217,7 @@ After: the skill added the worker and its two arrows in the sketch's own style. 
 - Raw Excalidraw JSON with readable ids, and edits that patch by id instead of laying the drawing out again.
 - `check` plus a visual review loop of up to 3 rounds.
 - Exact text measurement, so the VS Code extension doesn't clip labels.
-- Layout guidance, plus per-type guidance for sequence, class, ER, swimlane, mind map, DFD and C4.
+- Layout guidance, plus per-type guidance for sequence, class, ER, swimlane, mind map, DFD, C4 and charts.
 - A default style with a meaning per diagram role, which a project can override.
 - Edits any Excalidraw drawing, whoever made it.
 - Stops instead of degrading when Node or a browser is missing.
@@ -176,6 +231,7 @@ After: the skill added the worker and its two arrows in the sketch's own style. 
   - an image with no embedded scene (export it again from Excalidraw with "Embed scene" on), or one whose `image` elements lack their file data;
   - within an edit, moving a locked element you didn't name, moving an element out of its frame, or moving one end of a bound elbow arrow. It carries out the rest of the edit and says what it left alone.
 - **It warns** about sticky notes, which the VS Code extension drops, and about elements newer than its renderer.
+- **Charts are sketches.** The geometry is exact, but the look is hand-drawn. For publication-quality plots, log scales, thousands of points or interactivity, use Vega-Lite or matplotlib.
 - **Notation is "lite".** What Excalidraw can't draw (BPMN task icons, italics, dash-dot lines) is simplified and the skill says so. For executable BPMN or a model a tool will read, use a dedicated tool.
 
 ## Maintaining

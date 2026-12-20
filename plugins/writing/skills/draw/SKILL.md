@@ -1,6 +1,6 @@
 ---
 name: draw
-description: Draw a diagram as an editable image, a PNG or SVG that renders anywhere and reopens editable in Excalidraw.
+description: Draw a diagram or chart as an editable image, a PNG or SVG that renders anywhere and reopens editable in Excalidraw.
 disable-model-invocation: true
 argument-hint: "<what to draw> [target path]"
 ---
@@ -16,15 +16,16 @@ The main session writes the brief and relays the result. A subagent runs the **d
 ## Main session
 
 1. **Target.** To change a drawing, the target is that file, under its own name and format: a `.excalidraw` file stays `.excalidraw`, and PNG and SVG convert into each other only when the user asks. To draw a new one, take the path from the request, or from the context (a doc that should show the diagram, a folder the user named). The extension decides the format: `.svg` gives SVG, and `.png`, `.excalidraw` or no extension gives PNG. The name always ends in `.excalidraw.svg` or `.excalidraw.png`: add whatever part is missing (`flow` → `flow.excalidraw.png`, `flow.excalidraw` → `flow.excalidraw.png`, `flow.svg` → `flow.excalidraw.svg`) and mention it when relaying. A path that is an existing directory or ends in `/` is the folder: name the file inside it after the diagram's subject, in kebab-case. When the new drawing's file already exists, ask whether to change that drawing or replace it. When neither the request nor the context places the file, ask where it goes.
-2. **Size.** Count the nodes the diagram will hold. Above about 30, offer to split it into an overview plus detail diagrams, one image each, before writing any brief. The user decides: draw whichever they choose, a single diagram included, with one brief per image.
+2. **Size.** Count the nodes the diagram will hold. Above about 30, offer to split it into an overview plus detail diagrams, one image each, before writing any brief. A chart counts its data instead: above 6 pie slices, offer to merge the smallest into "Other"; above about 20 categories or 5 series, offer to split or group them. The user decides: draw whichever they choose, a single diagram included, with one brief per image.
 3. **Brief.** Write it self-contained, since the subagent sees nothing else:
    - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping, highlight, legend, icon or shape they asked for (an icon on a node, or `none` to drop one; a cylinder, person, parallelogram, hexagon or document). On a change, **Change** instead: what to add, rename, recolour, move or give an icon, in the user's words, and the ids it affects when you know them.
+   - **Data**, for a chart: the chart kind, its title and axis titles or units, and every value as concrete numbers, by series and category, in the user's words; read a data file the user points at and copy its values in. A function goes as its expression and domain (`sin(x)` on `[0, 2π]`). When the data is missing, ask for it rather than invent it. On a change, the new values only.
    - **Target**: the absolute path from step 1.
    - **Style**: `default`, or the project style resolved as in **Finding the style**; on a change, `the drawing's own`.
-   - **Type**: the diagram type the request implies, as one word: `sequence`, `class`, `er`, `flowchart`, `swimlane`, `mindmap`, `dfd`, `c4`, or `none`. Infer it without asking: when the request mixes types or none fits, name the closest, else `none`. On a change, leave it out: the subagent reads the type from the drawing.
+   - **Type**: the diagram type the request implies, as one word: `sequence`, `class`, `er`, `flowchart`, `swimlane`, `mindmap`, `dfd`, `c4`, `chart`, or `none`. Infer it without asking: when the request mixes types or none fits, name the closest, else `none`. On a change, leave it out: the subagent reads the type from the drawing.
 
    Each retouch gets a fresh brief: the image carries all the state.
-4. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md`, `${CLAUDE_SKILL_DIR}/layout.md` and, when it exists, `${CLAUDE_SKILL_DIR}/types/<type>.md` for the brief's **Type**, plus `${CLAUDE_SKILL_DIR}/shapes.md` when the brief asks for a shape, then run the **Drawing loop** on this brief", or on a change: "Read `${CLAUDE_SKILL_DIR}/SKILL.md`, then run the **Edit loop** on this brief". On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute paths of these files. On hosts without subagents, run the loop inline.
+4. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md`, `${CLAUDE_SKILL_DIR}/layout.md` (except for a `chart`) and, when it exists, `${CLAUDE_SKILL_DIR}/types/<type>.md` for the brief's **Type**, plus `${CLAUDE_SKILL_DIR}/shapes.md` when the brief asks for a shape, then run the **Drawing loop** on this brief", or on a change: "Read `${CLAUDE_SKILL_DIR}/SKILL.md`, then run the **Edit loop** on this brief". On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute paths of these files. On hosts without subagents, run the loop inline.
 5. **Relay** the path, the ids added or touched, every element added beyond the request, any remaining issues, the line saying what notation was simplified, any node left without its icon and why, every refusal and warning, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
 
 ### Missing dependency
@@ -98,9 +99,9 @@ On a dependency failure, stop at once: the round doesn't count, and the target s
 
 ## Edit loop
 
-Run by the subagent on a brief that asks for a **Change**. It is a retouch: every element the brief doesn't name keeps its exact line in the scene, so every change goes in as a patch by id with your edit tool, however many there are. Tools and the round cap are as in the **Drawing loop**.
+Run by the subagent on a brief that asks for a **Change**. It is a retouch: every element the brief doesn't name keeps its exact line in the scene, so every change goes in as a patch by id with your edit tool, however many there are. A chart whose scale the change moves is the exception: `types/chart.md` says what it recomputes. Tools and the round cap are as in the **Drawing loop**.
 
-1. **Extract** into a fresh temp directory, as in **Drawing loop** step 1: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs extract <target> scene.excalidraw`. It writes one element per line, `files` last. A dependency failure ends the loop as in **Dependency failure**. Any other refusal ends it too: leave the target untouched and return the message. Keep the warnings it prints for the return (see **Refusals and warnings**). Then name the diagram type the drawing reads as, from the list in the main session's **Brief**, and read `layout.md`, the type's file in `types/` when it exists, and `shapes.md` when the change asks for a shape.
+1. **Extract** into a fresh temp directory, as in **Drawing loop** step 1: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs extract <target> scene.excalidraw`. It writes one element per line, `files` last. A dependency failure ends the loop as in **Dependency failure**. Any other refusal ends it too: leave the target untouched and return the message. Keep the warnings it prints for the return (see **Refusals and warnings**). Then name the diagram type the drawing reads as, from the list in the main session's **Brief**, and read `layout.md` (except for a `chart`), the type's file in `types/` when it exists, and `shapes.md` when the change asks for a shape.
 2. **Baseline**: `check scene.excalidraw`. These issues were already in the drawing: mention them at hand-over and leave them alone.
 3. **Patch** `scene.excalidraw` with your edit tool, element by element, by id, following **Editing rules** and **Excalidraw scene rules**. Keep the rest of the file as it is.
 4. **Fit** the texts written or edited this round, as in the **Drawing loop**'s **Fit**.
@@ -199,7 +200,7 @@ A style file has these headings, in this order; a project file includes only the
 | `note` | rectangle, `roundness: null` | `#ffec99` | ink | `none` |
 | `arrow` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "solid"` | — |
 | `arrow-secondary` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "dashed"` | — |
-| `link` | arrow, no arrowheads; only for note anchors and mind-map branches | — | `#868e96`, `strokeStyle: "dotted"` | — |
+| `link` | arrow, no arrowheads; only for note anchors, mind-map branches and chart leaders | — | `#868e96`, `strokeStyle: "dotted"` | — |
 | `text` | text, `fontSize: 20`; the diagram's title takes 28 | — | ink | — |
 
 **Icons**: an icon is a Lucide name (lucide.dev), a `.svg` path, a `https://cdn.jsdelivr.net/...` URL pinned with `@x.y.z` or `@<commit>`, or `none`. Only `currentColor` in an icon takes the ink; every other colour stays as drawn.

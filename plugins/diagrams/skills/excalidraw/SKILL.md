@@ -14,14 +14,15 @@ The main session writes the brief and relays the result. A subagent runs the **d
 ## Main session
 
 1. **Target.** To change a drawing, the target is that file, under its own name and format: a `.excalidraw` file stays `.excalidraw`, and PNG and SVG convert into each other only when the user asks. To draw a new one, take the path from the request, or from the context (a doc that should show the diagram, a folder the user named). The extension decides the format: `.svg` gives SVG, and `.png` or no extension gives PNG. The name always ends in `.excalidraw.svg` or `.excalidraw.png`: add whatever part is missing (`flow` → `flow.excalidraw.png`, `flow.svg` → `flow.excalidraw.svg`) and mention it when relaying. When neither the request nor the context places the file, ask where it goes.
-2. **Brief.** Write it self-contained, since the subagent sees nothing else:
+2. **Size.** Count the nodes the diagram will hold. Above about 30, offer to split it into an overview plus detail diagrams, one image each, before writing any brief. The user decides: draw whichever they choose, a single diagram included, with one brief per image.
+3. **Brief.** Write it self-contained, since the subagent sees nothing else:
    - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping, highlight, legend or icon they asked for (an icon on a node, or `none` to drop one). On a change, **Change** instead: what to add, rename, recolour, move or give an icon, in the user's words, and the ids it affects when you know them.
    - **Target**: the absolute path from step 1.
    - **Style**: `default`, or the project style resolved as in **Finding the style**; on a change, `the drawing's own`.
 
    Each retouch gets a fresh brief: the image carries all the state.
-3. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and run its **Drawing loop** on this brief", or its **Edit loop** on a change. On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute path of this file. On hosts without subagents, run the loop inline.
-4. **Relay** the path, the ids added or touched, any remaining issues, any node left without its icon and why, every refusal and warning, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
+4. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and `${CLAUDE_SKILL_DIR}/layout.md`, and run the **Drawing loop** on this brief", or the **Edit loop** on a change. On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute paths of these files. On hosts without subagents, run the loop inline.
+5. **Relay** the path, the ids added or touched, any remaining issues, any node left without its icon and why, every refusal and warning, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
 
 ### Missing dependency
 
@@ -46,7 +47,7 @@ EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli
 
 Detection of a missing dependency is lazy: there is no preflight, and the first command that fails for a **dependency reason** ends the loop at once (see **Dependency failure**).
 
-1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), following **Excalidraw scene rules** and the brief's style: the **Default style** with the brief's overrides applied. Write it by hand or generate it with a throwaway script in that directory. Then add the **Icons**.
+1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), placing it by `layout.md` and following **Excalidraw scene rules** and the brief's style: the **Default style** with the brief's overrides applied. Write it by hand or generate it with a throwaway script in that directory. Then add the **Icons**.
 2. **Fit** the texts written or edited this round, by id: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs fit scene.excalidraw <id>…`. It sets each text's size to what the editor measures, wraps bound text to its shape, and keeps the text's anchor (see **Labels**). It never resizes a shape: for each word it reports as wider than its shape, widen that shape in 20 px steps and fit again.
 3. **Check**: `check scene.excalidraw`. Errors block the hand-over. Fix a warning when the fix is local and cheap; otherwise carry it as a remaining issue.
 4. **Look**: `render scene.excalidraw --out look.png`, open `look.png` and judge it against the **Checklist**, every round, including rounds where `check` is clean.
@@ -76,7 +77,6 @@ On a dependency failure, stop at once: the round doesn't count, and the target s
 
 - **Minimal form.** The top level is `{"type": "excalidraw", "version": 2, "elements": [...], "appState": {"viewBackgroundColor": <background>, "exportBackground": true}, "files": {}}`. Each element carries `id`, `type`, `x`, `y`, `width`, `height` and the style keys of its diagram role; Excalidraw fills in every other field.
 - **Semantic ids**: a node is a short kebab-case name (`checkout`, `orders-db`), its label `<node>-label`, an arrow `<from>-to-<to>`, an arrow's label `<arrow>-label`. These ids are how the drawing is patched later, so make them readable.
-- **Layout.** Main flow left to right, top to bottom for hierarchies. Coordinates on a 20 px grid. Boxes 180×80, diamonds 180×120 set 20 px higher so their centres line up with the boxes beside them. Leave 80 px or more between shapes joined by a labelled arrow, and 60 px or more otherwise.
 - **Labels** are bound text: the text has `containerId: <shape>`, the shape lists `{"type": "text", "id": <label>}` in `boundElements`, and the text uses `textAlign: "center"`, `verticalAlign: "middle"`. Write the words in both `text` and `originalText`; `fit` wraps from `originalText` and sets `text`, `x`, `y`, `width` and `height`, so write those four as zero. When planning a shape, count about 12 px per character mixed case (about 15 all-caps) at font size 20. The text room inside a shape is its width minus 20 px for a rectangle (minus 56 px when it carries an icon), about 0.7 × width minus 20 px for an ellipse, and about half its width minus 20 px for a diamond. When a label needs more, widen the shape in 20 px steps.
 - **Arrows** are polylines: `points` relative to the arrow's `x`/`y`, two points for straight, more for elbows, `roundness: null`. Both ends bind as `{"elementId": <shape>, "mode": "orbit", "fixedPoint": [fx, fy], "gap": <gap>}`, where `fixedPoint` is the attachment point as a fraction of the shape's box (`[1, 0.5]` is the middle of the right edge) and `gap` is `5 + strokeWidth / 2`. The end point sits `gap` px out from the shape's edge at that point. List the arrow in both shapes' `boundElements` as `{"type": "arrow", "id": <arrow>}`.
 - **Arrow labels** are text with `containerId: <arrow>`, listed in the arrow's `boundElements`, written like other labels but with `x`/`y` at the arrow's midpoint: `fit` keeps the text's centre there. Excalidraw opens a gap in the line around it, so it reads beside the arrow; give that segment room for the label plus 40 px or more of visible line.
@@ -87,7 +87,7 @@ On a dependency failure, stop at once: the round doesn't count, and the target s
 ### Checklist
 
 1. No text overflows its shape or overlaps other text, an icon or an arrow.
-2. Every arrow reads clearly from source to target, its label beside it, never on a zone or lane border.
+2. Every arrow reads clearly from source to target, with its label beside it, never on a zone or lane border.
 3. No crossing that a different order or placement would avoid.
 4. Each zone contains exactly what it claims to.
 5. It reads at normal size: no cramped corners, no huge gaps.

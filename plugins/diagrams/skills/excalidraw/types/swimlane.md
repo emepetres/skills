@@ -13,7 +13,7 @@ Recipes for a brief whose **Type** is `swimlane`: a process split by who does ea
 ## Flow
 
 - Time runs left to right, one column per step, whatever lane it falls in: a step that follows another sits in the next column, even when it changes lane. Two steps share a column only when they run in parallel or are alternative branches of one gateway. The first column's centre sits 140 px right of the lane headers; columns sit 240 px or more apart, more where a label needs it, as `layout.md`'s gaps say.
-- Every lane ends at the same right edge: 100 px past the last column's centre.
+- Every lane ends at the same right edge: 100 px past the last column's centre. A lane's empty stretches, between its steps and after its last one, are part of the notation: they override **No empty cells** in `layout.md`.
 
 ## Elements
 

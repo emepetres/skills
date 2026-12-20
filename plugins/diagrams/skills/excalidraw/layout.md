@@ -16,7 +16,7 @@ All multiples of 20, so every coordinate stays on the grid.
 
 - **Box** 180×80. **Diamond** 180×120, set 20 px higher than the boxes in its row so the centres line up.
 - **Text**: plan each shape's width as **Labels** in `SKILL.md` says. A shape that grows, grows about its centre, and the column spacing grows with it so the gaps below still hold.
-- **Gaps**: 80 px or more where the arrow across the gap carries a label, 60 px or more otherwise. Between shapes in neighbouring zones, add both zones' padding and 40 px between the borders.
+- **Gaps**: where the arrow across the gap carries a label, the room **Arrow labels** in `SKILL.md` asks for, and 80 px at least; 60 px or more otherwise. Between shapes in neighbouring zones, add both zones' padding and 40 px between the borders.
 
 ## Patterns
 
@@ -26,7 +26,7 @@ All multiples of 20, so every coordinate stays on the grid.
 - **Fan-in and fan-out.** Arrows converging on one shape enter at spread `fixedPoint`s along its edge (`[0, 0.25]`, `[0, 0.5]`, `[0, 0.75]` on the left edge). A fan-out gets a free column between source and targets, where its elbows split.
 - **Reorder before you reroute.** When two arrows cross, first reorder the column, or move a node to another row or zone. Route around only when no order removes it.
 - **Zones** wrap whole columns or rows, so an arrow crosses a zone border once and never runs along it. The zone's top padding holds its title as well, and arrows that change row keep clear of the title.
-- **No empty cells.** A blank stretch inside the drawing's bounds is a defect to fix, not a remark. A sparse column (an External column with two nodes) merges into a neighbour or shrinks to its contents; a lane or zone ends at its last node; a short row spreads across the width. A reserved corridor with its arrow in it is not blank.
+- **No empty cells.** A blank stretch inside the drawing's bounds is a defect to fix, not a remark. A sparse column (an External column with two nodes) merges into a neighbour or shrinks to its contents; a lane or zone ends at its last node; a short row spreads across the width. A reserved corridor with its arrow in it is not blank, and neither is a gap the type file's own grid fixes (a swimlane's column per step, a mind map's uneven sides, a sequence fragment's margin): the type file wins there.
 - **Composition.** A notation shape built from several elements (a class's compartments, a participant with its lifeline, a shape from a `line` polygon) is one piece: every member carries the same `groupIds` entry, `["<node>-g"]`, so `move` and the editors' drag carry it whole. Arrow ends bind only to a bindable member (an activation bar, a compartment, or an invisible proxy rectangle laid over a polygon), never to a `line`, which can't hold a binding.
 
 ## Labels
@@ -36,7 +36,7 @@ The renderer centres an arrow's label on the midpoint of its path and ignores th
 - A labelled arrow has 2 or 4 points. One with a single bend takes a fourth point halfway along the leg that should carry the label, so that half is the middle segment.
 - Route it so that its midpoint falls in free space, clear of every zone and lane border, with the room **Arrow labels** in `SKILL.md` asks for.
 - Write that midpoint into the label's `x/y`, as **Arrow labels** in `SKILL.md` describes. `check` reads the stored `x/y`, so this keeps it in step with the render.
-- A long return arrow carries no label. Its gate, the decision it leaves, carries the meaning: label the gate's other outgoing arrows, so the return reads as the remaining branch.
+- A long return arrow that leaves a decision carries no label: the decision's other outgoing arrows are labelled, so the return reads as the remaining branch. Every other arrow keeps the label its type file gives it.
 
 ## Arrows
 

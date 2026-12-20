@@ -63,7 +63,7 @@ Follow `writing-for-agents` (Matt Pocock's skills plugin) for the document mecha
 Repo-specific conventions on top of it:
 
 - Skills here are user-invoked: set `disable-model-invocation: true` and write the `description` as a one-line summary for the human. See ADR-0009.
-- Keep everything in `SKILL.md` until it stops being legible, then split reference into a sibling file and point at it, as `excalidraw` does with `layout.md`, read only by its drawing subagent.
+- Keep everything in `SKILL.md` until it stops being legible, then split reference into sibling files and point at each from the step or branch that needs it.
 - Add scripts only for deterministic, repeated operations — validation, formatting, explicit error handling.
 
 ## Licensing

@@ -33,7 +33,7 @@ Each is one `arrow` bound at both ends, as **Arrows** in `SKILL.md` says, to the
 
 Association is an `arrow` with no heads, not a `link`: dotted means dependency in UML.
 
-**Multiplicities and role names** go in the arrow's midpoint label, written as **Arrow labels** in `SKILL.md`: `1 → 0..*` reading from the arrow's start, then the role name when the request gives one (`1 → 0..* items`). One label keeps them with the arrow through `move` and `check`.
+**Multiplicities and role names** go in the arrow's midpoint label, written as **Arrow labels** in `SKILL.md`, in page order whichever way the arrow runs: the left (or upper) class's multiplicity, ` — `, the right (or lower) class's, then the role name when the request gives one (`1 — 0..* items`). When the request gives one end's multiplicity only, name that end's class with it: `0..* Book`. One label keeps them with the arrow through `move` and `check`.
 
 ## Lite notation
 

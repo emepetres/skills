@@ -14,12 +14,13 @@ The main session writes the brief and relays the result. A subagent runs the **d
 ## Main session
 
 1. **Target.** Take the path from the request, or from the context (a doc that should show the diagram, a folder the user named). The extension decides the format: `.svg` gives SVG, and `.png` or no extension gives PNG. The name always ends in `.excalidraw.svg` or `.excalidraw.png`: add whatever part is missing (`flow` → `flow.excalidraw.png`, `flow.svg` → `flow.excalidraw.svg`) and mention it when relaying. When neither the request nor the context places the file, ask where it goes.
-2. **Brief.** Write it self-contained, since the subagent sees nothing else:
+2. **Size.** Count the nodes the request asks for. Above about 30, offer to split it into an overview plus detail diagrams, one image each, before writing any brief. The user decides: draw whichever they choose, a single diagram included, with one brief per image.
+3. **Brief.** Write it self-contained, since the subagent sees nothing else:
    - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping or emphasis they asked for.
    - **Target**: the absolute path from step 1.
    - **Style**: `default`.
-3. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and run its **Drawing loop** on this brief." On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute path of this file. On hosts without subagents, run the loop inline.
-4. **Relay** the path, the ids added and any remaining issues. The render is the subagent's to look at: open it only when the user asks.
+4. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and `${CLAUDE_SKILL_DIR}/layout.md`, and run the **Drawing loop** on this brief." On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute paths of these files. On hosts without subagents, run the loop inline.
+5. **Relay** the path, the ids added and any remaining issues. The render is the subagent's to look at: open it only when the user asks.
 
 ## Drawing loop
 
@@ -31,7 +32,7 @@ Run by the subagent on one brief.
 EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli@1.4.0 check scene.excalidraw
 ```
 
-1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), following **Excalidraw scene rules** and the brief's style. Write it by hand or generate it with a throwaway script in that directory.
+1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), placing it by `layout.md` and following **Excalidraw scene rules** and the brief's style. Write it by hand or generate it with a throwaway script in that directory.
 2. **Check**: `check scene.excalidraw`. Errors block the hand-over. Fix a warning when the fix is local and cheap; otherwise carry it as a remaining issue.
 3. **Look**: `render scene.excalidraw --out look.png`, open `look.png` and judge it against the **Checklist**, every round, including rounds where `check` is clean.
 4. **Fix and repeat** from step 2, patching the elements involved by id. A round is one pass of steps 2–4; stop after round 3. When the cap is hit with issues left, hand over anyway and list them.
@@ -44,7 +45,6 @@ EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli
 
 - **Minimal form.** The top level is `{"type": "excalidraw", "version": 2, "elements": [...], "appState": {"viewBackgroundColor": <background>, "exportBackground": true}, "files": {}}`. Each element carries `id`, `type`, `x`, `y`, `width`, `height` and the style keys of its diagram role; Excalidraw fills in every other field.
 - **Semantic ids**: a node is a short kebab-case name (`checkout`, `orders-db`), its label `<node>-label`, an arrow `<from>-to-<to>`, an arrow's label `<arrow>-label`. These ids are how the drawing is patched later, so make them readable.
-- **Layout.** Main flow left to right, top to bottom for hierarchies. Coordinates on a 20 px grid. Boxes 180×80, diamonds 180×120 set 20 px higher so their centres line up with the boxes beside them. Leave 80 px or more between shapes joined by a labelled arrow, and 60 px or more otherwise.
 - **Labels** are bound text: the text has `containerId: <shape>`, the shape lists `{"type": "text", "id": <label>}` in `boundElements`, and the text uses `textAlign: "center"`, `verticalAlign: "middle"`, `lineHeight: 1.25`. Size it at about 12 px per character mixed case (about 15 all-caps) at font size 20, 25 px tall per line, and centre it in its shape. The text room inside a shape is its width minus 20 px for a rectangle, about 0.7 × width minus 20 px for an ellipse, and about half its width minus 20 px for a diamond. When a label needs more, widen the shape in 20 px steps or break the text into lines.
 - **Arrows** are polylines: `points` relative to the arrow's `x`/`y`, two points for straight, more for elbows, `roundness: null`. Both ends bind as `{"elementId": <shape>, "mode": "orbit", "fixedPoint": [fx, fy], "gap": <gap>}`, where `fixedPoint` is the attachment point as a fraction of the shape's box (`[1, 0.5]` is the middle of the right edge) and `gap` is `5 + strokeWidth / 2`. The end point sits `gap` px out from the shape's edge at that point. List the arrow in both shapes' `boundElements` as `{"type": "arrow", "id": <arrow>}`.
 - **Arrow labels** are text with `containerId: <arrow>`, listed in the arrow's `boundElements`, sized like other labels, with `x`/`y` set so the text centres on the arrow's midpoint. Excalidraw opens a gap in the line around it, so it reads beside the arrow; give that segment room for the label plus 40 px or more of visible line.
@@ -54,7 +54,7 @@ EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli
 ### Checklist
 
 1. No text overflows its shape or overlaps other text, an icon or an arrow.
-2. Every arrow reads clearly from source to target, its label beside it, never on a zone or lane border.
+2. Every arrow reads clearly from source to target, with its label beside it, never on a zone or lane border.
 3. No crossing that a different order or placement would avoid.
 4. Each zone contains exactly what it claims to.
 5. It reads at normal size: no cramped corners, no huge gaps.

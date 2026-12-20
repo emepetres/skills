@@ -15,13 +15,24 @@ The main session writes the brief and relays the result. A subagent runs the **d
 
 1. **Target.** To change a drawing, the target is that file, under its own name and format: a `.excalidraw` file stays `.excalidraw`, and PNG and SVG convert into each other only when the user asks. To draw a new one, take the path from the request, or from the context (a doc that should show the diagram, a folder the user named). The extension decides the format: `.svg` gives SVG, and `.png` or no extension gives PNG. The name always ends in `.excalidraw.svg` or `.excalidraw.png`: add whatever part is missing (`flow` → `flow.excalidraw.png`, `flow.svg` → `flow.excalidraw.svg`) and mention it when relaying. When neither the request nor the context places the file, ask where it goes.
 2. **Brief.** Write it self-contained, since the subagent sees nothing else:
-   - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping or emphasis they asked for. On a change, **Change** instead: what to add, rename, recolour or move, in the user's words, and the ids it affects when you know them.
+   - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping, highlight or legend they asked for. On a change, **Change** instead: what to add, rename, recolour or move, in the user's words, and the ids it affects when you know them.
    - **Target**: the absolute path from step 1.
-   - **Style**: `default`; on a change, `the drawing's own`.
+   - **Style**: `default`, or the project style resolved as in **Finding the style**; on a change, `the drawing's own`.
 
    Each retouch gets a fresh brief: the image carries all the state.
 3. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and run its **Drawing loop** on this brief", or its **Edit loop** on a change. On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute path of this file. On hosts without subagents, run the loop inline.
-4. **Relay** the path, the ids added or touched, and any remaining issues. The render is the subagent's to look at: open it only when the user asks.
+4. **Relay** the path, the ids added or touched, any remaining issues, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
+
+### Missing dependency
+
+Tell the user the one missing piece and how to get it, in words that hold on any OS:
+
+- **Node**: Node.js 22.2 or newer, from nodejs.org.
+- **Browser**: any installed Chrome, Edge, Chromium or Firefox; the CLI uses one already on the machine and never downloads its own. If one is installed, setting `EXCALIDRAW_BROWSER_PATH` to its executable lets the CLI find it.
+- **Browser path**: `EXCALIDRAW_BROWSER_PATH` points at a file that isn't a browser executable; point it at an installed Chrome, Edge, Chromium or Firefox.
+- **CLI**: `npx` couldn't fetch `@excalidraw/cli@1.4.0` and it isn't cached yet; one run with network access caches it.
+
+On a create, offer to save the scene already written as a plain `.excalidraw` (the target's name with `.excalidraw` as the extension, or a path the user gives), unverified and without an image. Copy it there only when the user accepts in so many words; otherwise delete its temp directory. On an edit, the editable image stays exactly as it was.
 
 ## Drawing loop
 
@@ -33,14 +44,32 @@ Run by the subagent on one brief.
 EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli@1.4.0 check scene.excalidraw
 ```
 
-1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), following **Excalidraw scene rules** and the brief's style. Write it by hand or generate it with a throwaway script in that directory.
+Detection of a missing dependency is lazy: there is no preflight, and the first command that fails for a **dependency reason** ends the loop at once (see **Dependency failure**).
+
+1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), following **Excalidraw scene rules** and the brief's style: the **Default style** with the brief's overrides applied. Write it by hand or generate it with a throwaway script in that directory.
 2. **Check**: `check scene.excalidraw`. Errors block the hand-over. Fix a warning when the fix is local and cheap; otherwise carry it as a remaining issue.
 3. **Look**: `render scene.excalidraw --out look.png`, open `look.png` and judge it against the **Checklist**, every round, including rounds where `check` is clean.
 4. **Fix and repeat** from step 2, patching the elements involved by id. A round is one pass of steps 2–4; stop after round 3. When the cap is hit with issues left, hand over anyway and list them.
 5. **Write the target**, creating its directory if needed:
-   - PNG: `render scene.excalidraw --out <target> --scale 2`, then `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs embed <target> scene.excalidraw`. Exit status 0 means the Excalidraw scene is in.
+   - PNG: `render scene.excalidraw --out out.png --scale 2` in the temp directory, then `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs embed out.png scene.excalidraw`. Exit status 0 means the Excalidraw scene is in; then copy `out.png` to the target.
    - SVG: set `appState.exportEmbedScene` to `true`, then `render scene.excalidraw --out <target>`. Confirm the file contains `payload-type:application/vnd.excalidraw+json`: that is the embedded Excalidraw scene.
 6. **Return** the target path, the ids added, and each remaining issue with the ids it involves. Delete the temp directory.
+
+### Dependency failure
+
+A command failed for a dependency reason when its output shows one of these; name the missing piece by its label:
+
+| Output | Missing piece |
+| --- | --- |
+| `node` or `npx`: command not found (exit 127) | **Node** |
+| `needs Node.js 22.2 or newer` (from `scene.mjs`) | **Node** (too old) |
+| `No Chrome, Chromium, Edge, or Firefox browser found` | **Browser** |
+| `Browser executable not found or not executable: <path>` | **Browser path** |
+| npm `ENOTCACHED`, `ENOTFOUND`, `EAI_AGAIN` or `ETIMEDOUT` for `@excalidraw/cli` | **CLI** |
+
+Any other failure is a scene error (`check` issues, invalid JSON, a bad element) and stays in the loop.
+
+On a dependency failure, stop at once: the round doesn't count, and the target stays as it was. Return the missing piece and the output line that shows it. On a create, also return the absolute path of `scene.excalidraw` and keep its temp directory, which the main session deletes or saves.
 
 ### Excalidraw scene rules
 
@@ -65,7 +94,7 @@ EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli
 
 Run by the subagent on a brief that asks for a **Change**. It is a retouch: every element the brief doesn't name keeps its exact line in the scene. Tools and the round cap are as in the **Drawing loop**.
 
-1. **Extract** into a fresh temp directory, as in **Drawing loop** step 1: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs extract <target> scene.excalidraw`. It writes one element per line, `files` last. When it exits non-zero, stop, leave the target untouched and return its message.
+1. **Extract** into a fresh temp directory, as in **Drawing loop** step 1: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs extract <target> scene.excalidraw`. It writes one element per line, `files` last. A dependency failure ends the loop as in **Dependency failure**. Any other refusal, such as an image with no Excalidraw scene, ends it too: leave the target untouched and return the message.
 2. **Baseline**: `check scene.excalidraw`. These issues were already in the drawing: mention them at hand-over and leave them alone.
 3. **Patch** `scene.excalidraw` with your edit tool, element by element, by id, following **Editing rules** and **Excalidraw scene rules**. Keep the rest of the file as it is.
 4. **Fit** the texts written or edited this round: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs fit scene.excalidraw <ids…>`.
@@ -82,15 +111,63 @@ Run by the subagent on a brief that asks for a **Change**. It is a retouch: ever
 - **Move** existing elements with `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs move scene.excalidraw <ids> <dx> <dy>`, ids comma-separated. It carries their bound text and re-anchors the ends of every arrow bound to them, keeping the arrows' bends. Moving shapes by hand leaves arrows dangling. When a move turns an elbow arrow's first or last segment diagonal, patch the bend next to it.
 - **New nodes** go into free space next to their logical neighbours, aligned to the existing column or row: read the column or row from the coordinates and the render. When there is no room, `move` the whole column, row or zone behind the new node in one call, then place it. When the structure is unclear, take free space at the drawing's edge.
 - **New elements** are in minimal form with semantic ids. Ids already in the drawing stay as they are, readable or not, and so do their bindings.
-- **Style**: new elements match the drawing's current style. Copy the style keys (`fontFamily`, `roughness`, `strokeWidth`, colours, `roundness`) from an existing element of the same diagram role, else the nearest one. Restyle the whole drawing only when the brief asks.
+- **Style** is the drawing's own (see **Diagram style**): copy the style keys (`fontFamily`, `roughness`, `strokeWidth`, colours, `roundness`) from an existing element of the same diagram role, else the nearest one.
 - **Rename**: set the label's `text` and `originalText`, then fit it. **Recolour**: change `backgroundColor` or `strokeColor` only.
 - **New arrows** bind to existing shapes as in **Arrows**: append `{"type": "arrow", "id": <arrow>}` to each shape's `boundElements`.
 
-## Default diagram style
+## Diagram style
 
-A **diagram style** gives each **diagram role** its own look. Give each concept the diagram role that fits it; a concept no diagram role fits takes the nearest one, else `node`.
+A **diagram style** gives each **diagram role** its own look. Give each concept the diagram role that fits it; a concept no diagram role fits takes the nearest one, else `node`. Every colour in the drawing comes from the style in force.
+
+### Finding the style
+
+Run by the main session before writing the brief.
+
+1. **Pointer.** A project style is a Markdown file that a steering file already in context, or the request, points at. That pointer is the only way to it. With no pointer, the style is `default`, with no question asked.
+2. **Resolve** the file onto the **Default style**, key by key:
+   - A key the file leaves out keeps its default value, and so does every role it never names. A blank table cell counts as left out.
+   - `branches` is replaced as a whole list.
+   - Roles under **Removed roles** are gone: their concepts take the nearest remaining role, else `node`.
+   - A `transparent` background becomes `#ffffff`, and the relay says so.
+3. **Brief.** Write the resolved style into the brief's **Style**: every global, each role that differs from the default with all its keys, the removed roles, and the notes.
+
+When editing a drawing, the style in force is the drawing's own: new elements copy the look of the elements already there. Restyle the whole drawing only when the request asks for it.
+
+### Style file contract
+
+A style file has these headings, in this order; a project file includes only the ones it changes. The **Default style** below follows the same contract. Asked to write a style file for a project, fill in this skeleton with only the keys that differ from the default, save it where the user says, and give them the one-line pointer to add to their steering file.
+
+````markdown
+# Diagram style: <project>
+
+## Globals
+- fontFamily: <number>
+- roughness: <0–2>
+- fillStyle: <solid | hachure | cross-hatch>
+- strokeWidth: <px>
+- ink: <colour>
+- background: <colour>
+- highlight: fill <colour>, stroke <colour>, strokeWidth <px>
+- branches: <colour>, <colour>, …
+- legend: <on request | always>
+
+## Roles
+| Diagram role | Shape | Fill | Stroke |
+| --- | --- | --- | --- |
+| `<role>` | <shape> | <colour> | <colour and style> |
+
+## Removed roles
+- `<role>`
+
+## Notes
+<free prose: conventions the keys above don't capture>
+````
+
+### Default style
 
 **Globals**: `fontFamily: 5` (Excalifont), `roughness: 1`, `fillStyle: "solid"`, `strokeWidth: 2`, ink `#1e1e1e` as `strokeColor` for shapes, arrows and text, background `#ffffff`. The background is always opaque.
+
+**Roles**:
 
 | Diagram role | Shape | Fill | Stroke |
 | --- | --- | --- | --- |
@@ -107,6 +184,8 @@ A **diagram style** gives each **diagram role** its own look. Give each concept 
 | `link` | arrow, no arrowheads; only for note anchors and mind-map branches | — | `#868e96`, `strokeStyle: "dotted"` |
 | `text` | text, `fontSize: 20`; the diagram's title takes 28 | — | ink |
 
-**Highlight**, only when the brief asks for emphasis: fill `#ffc9c9`, stroke `#e03131`, `strokeWidth: 4`. The extra width keeps the emphasis visible without colour.
+**Highlight**, only when the brief asks to highlight something: the element keeps its role's shape and takes fill `#ffc9c9`, stroke `#e03131`, `strokeWidth: 4`. The extra width keeps the emphasis visible without colour.
 
 **Branches**, cycled in this order wherever branches need telling apart: `#a5d8ff`, `#ffec99`, `#b2f2bb`, `#fcc2d7`, `#ffd8a8`, `#e9ecef`.
+
+**Legend**: on request. A `legend: always` style draws one on every diagram. The legend is a `note` box in a free corner, outside every zone, holding one small swatch per role the diagram uses (filled and stroked like the role, arrows as a short line) with free text naming what that role stands for in this diagram.

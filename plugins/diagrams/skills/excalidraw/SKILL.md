@@ -19,7 +19,18 @@ The main session writes the brief and relays the result. A subagent runs the **d
    - **Target**: the absolute path from step 1.
    - **Style**: `default`, or the project style resolved as in **Finding the style**.
 3. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and run its **Drawing loop** on this brief." On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute path of this file. On hosts without subagents, run the loop inline.
-4. **Relay** the path, the ids added, any remaining issues, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks.
+4. **Relay** the path, the ids added, any remaining issues, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
+
+### Missing dependency
+
+Tell the user the one missing piece and how to get it, in words that hold on any OS:
+
+- **Node**: Node.js 22.2 or newer, from nodejs.org.
+- **Browser**: any installed Chrome, Edge, Chromium or Firefox; the CLI uses one already on the machine and never downloads its own. If one is installed, setting `EXCALIDRAW_BROWSER_PATH` to its executable lets the CLI find it.
+- **Browser path**: `EXCALIDRAW_BROWSER_PATH` points at a file that isn't a browser executable; point it at an installed Chrome, Edge, Chromium or Firefox.
+- **CLI**: `npx` couldn't fetch `@excalidraw/cli@1.4.0` and it isn't cached yet; one run with network access caches it.
+
+On a create, offer to save the scene already written as a plain `.excalidraw` (the target's name with `.excalidraw` as the extension, or a path the user gives), unverified and without an image. Copy it there only when the user accepts in so many words; otherwise delete its temp directory. On an edit, the editable image stays exactly as it was.
 
 ## Drawing loop
 
@@ -31,14 +42,32 @@ Run by the subagent on one brief.
 EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli@1.4.0 check scene.excalidraw
 ```
 
+Detection of a missing dependency is lazy: there is no preflight, and the first command that fails for a **dependency reason** ends the loop at once (see **Dependency failure**).
+
 1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), following **Excalidraw scene rules** and the brief's style: the **Default style** with the brief's overrides applied. Write it by hand or generate it with a throwaway script in that directory.
 2. **Check**: `check scene.excalidraw`. Errors block the hand-over. Fix a warning when the fix is local and cheap; otherwise carry it as a remaining issue.
 3. **Look**: `render scene.excalidraw --out look.png`, open `look.png` and judge it against the **Checklist**, every round, including rounds where `check` is clean.
 4. **Fix and repeat** from step 2, patching the elements involved by id. A round is one pass of steps 2–4; stop after round 3. When the cap is hit with issues left, hand over anyway and list them.
 5. **Write the target**, creating its directory if needed:
-   - PNG: `render scene.excalidraw --out <target> --scale 2`, then `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs embed <target> scene.excalidraw`. Exit status 0 means the Excalidraw scene is in.
+   - PNG: `render scene.excalidraw --out out.png --scale 2` in the temp directory, then `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs embed out.png scene.excalidraw`. Exit status 0 means the Excalidraw scene is in; then copy `out.png` to the target.
    - SVG: set `appState.exportEmbedScene` to `true`, then `render scene.excalidraw --out <target>`. Confirm the file contains `payload-type:application/vnd.excalidraw+json`: that is the embedded Excalidraw scene.
 6. **Return** the target path, the ids added, and each remaining issue with the ids it involves. Delete the temp directory.
+
+### Dependency failure
+
+A command failed for a dependency reason when its output shows one of these; name the missing piece by its label:
+
+| Output | Missing piece |
+| --- | --- |
+| `node` or `npx`: command not found (exit 127) | **Node** |
+| `needs Node.js 22.2 or newer` (from `scene.mjs`) | **Node** (too old) |
+| `No Chrome, Chromium, Edge, or Firefox browser found` | **Browser** |
+| `Browser executable not found or not executable: <path>` | **Browser path** |
+| npm `ENOTCACHED`, `ENOTFOUND`, `EAI_AGAIN` or `ETIMEDOUT` for `@excalidraw/cli` | **CLI** |
+
+Any other failure is a scene error (`check` issues, invalid JSON, a bad element) and stays in the loop.
+
+On a dependency failure, stop at once: the round doesn't count, and the target stays as it was. Return the missing piece and the output line that shows it. On a create, also return the absolute path of `scene.excalidraw` and keep its temp directory, which the main session deletes or saves.
 
 ### Excalidraw scene rules
 

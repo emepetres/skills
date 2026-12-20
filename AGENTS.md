@@ -9,6 +9,7 @@ Current plugins and their skills:
 - `harness`: `setup-claude-code`, `kill-bloat`
 - `writing`: `faithful-translate`, `email-draft-polisher`
 - `engineering`: `prune-steering`
+- `diagrams`: `excalidraw`
 
 Keep every skill portable — no assumptions about the layout, tooling, or language of the project it's installed in. A skill must work installed globally or dropped into any repo.
 

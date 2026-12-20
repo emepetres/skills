@@ -1,0 +1,19 @@
+{
+  "name": "diagrams",
+  "description": "Skills for drawing diagrams: schematic diagrams as editable images, PNG or SVG files that render anywhere and reopen editable in Excalidraw (excalidraw).",
+  "version": "1.0.0",
+  "author": {
+    "name": "Javier Carnero",
+    "email": "javier@carnero.net"
+  },
+  "homepage": "https://github.com/emepetres/skills",
+  "repository": "https://github.com/emepetres/skills",
+  "license": "MIT",
+  "keywords": [
+    "excalidraw",
+    "diagrams",
+    "flowchart",
+    "architecture",
+    "editable-image"
+  ]
+}

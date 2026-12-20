@@ -384,7 +384,7 @@ function fit(scenePath, ...ids) {
     if (container) {
       // A node with an icon keeps its centred label 28 px clear of both sides, clear of the icon's slot.
       const iconMargin = elements.has(`${container.id}-icon`) ? ICON.inset + ICON.slot : 0;
-      const room = Math.min(boundTextMaxWidth(container, text), container.width - 2 * iconMargin);
+      const room = iconMargin ? Math.min(boundTextMaxWidth(container, text), container.width - 2 * iconMargin) : boundTextMaxWidth(container, text);
       lines = lines.flatMap((line) => wrap(line, room, measure, (word, width) =>
         report.push(`${id}: "${word}" is ${Math.ceil(width)} px wide; ${container.id} has room for ${room} px. Widen ${container.id}.`)));
       text.text = lines.join("\n");

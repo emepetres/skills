@@ -15,13 +15,13 @@ The main session writes the brief and relays the result. A subagent runs the **d
 
 1. **Target.** To change a drawing, the target is that file, under its own name and format: a `.excalidraw` file stays `.excalidraw`, and PNG and SVG convert into each other only when the user asks. To draw a new one, take the path from the request, or from the context (a doc that should show the diagram, a folder the user named). The extension decides the format: `.svg` gives SVG, and `.png` or no extension gives PNG. The name always ends in `.excalidraw.svg` or `.excalidraw.png`: add whatever part is missing (`flow` → `flow.excalidraw.png`, `flow.svg` → `flow.excalidraw.svg`) and mention it when relaying. When neither the request nor the context places the file, ask where it goes.
 2. **Brief.** Write it self-contained, since the subagent sees nothing else:
-   - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping, highlight or legend they asked for. On a change, **Change** instead: what to add, rename, recolour or move, in the user's words, and the ids it affects when you know them.
+   - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping, highlight, legend or icon they asked for (an icon on a node, or `none` to drop one). On a change, **Change** instead: what to add, rename, recolour, move or give an icon, in the user's words, and the ids it affects when you know them.
    - **Target**: the absolute path from step 1.
    - **Style**: `default`, or the project style resolved as in **Finding the style**; on a change, `the drawing's own`.
 
    Each retouch gets a fresh brief: the image carries all the state.
 3. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and run its **Drawing loop** on this brief", or its **Edit loop** on a change. On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute path of this file. On hosts without subagents, run the loop inline.
-4. **Relay** the path, the ids added or touched, any remaining issues, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
+4. **Relay** the path, the ids added or touched, any remaining issues, any node left without its icon and why, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
 
 ### Missing dependency
 
@@ -46,7 +46,7 @@ EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli
 
 Detection of a missing dependency is lazy: there is no preflight, and the first command that fails for a **dependency reason** ends the loop at once (see **Dependency failure**).
 
-1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), following **Excalidraw scene rules** and the brief's style: the **Default style** with the brief's overrides applied. Write it by hand or generate it with a throwaway script in that directory.
+1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), following **Excalidraw scene rules** and the brief's style: the **Default style** with the brief's overrides applied. Write it by hand or generate it with a throwaway script in that directory. Then add the **Icons**.
 2. **Fit** the texts written or edited this round, by id: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs fit scene.excalidraw <id>…`. It sets each text's size to what the editor measures, wraps bound text to its shape, and keeps the text's anchor (see **Labels**). It never resizes a shape: for each word it reports as wider than its shape, widen that shape in 20 px steps and fit again.
 3. **Check**: `check scene.excalidraw`. Errors block the hand-over. Fix a warning when the fix is local and cheap; otherwise carry it as a remaining issue.
 4. **Look**: `render scene.excalidraw --out look.png`, open `look.png` and judge it against the **Checklist**, every round, including rounds where `check` is clean.
@@ -77,10 +77,11 @@ On a dependency failure, stop at once: the round doesn't count, and the target s
 - **Minimal form.** The top level is `{"type": "excalidraw", "version": 2, "elements": [...], "appState": {"viewBackgroundColor": <background>, "exportBackground": true}, "files": {}}`. Each element carries `id`, `type`, `x`, `y`, `width`, `height` and the style keys of its diagram role; Excalidraw fills in every other field.
 - **Semantic ids**: a node is a short kebab-case name (`checkout`, `orders-db`), its label `<node>-label`, an arrow `<from>-to-<to>`, an arrow's label `<arrow>-label`. These ids are how the drawing is patched later, so make them readable.
 - **Layout.** Main flow left to right, top to bottom for hierarchies. Coordinates on a 20 px grid. Boxes 180×80, diamonds 180×120 set 20 px higher so their centres line up with the boxes beside them. Leave 80 px or more between shapes joined by a labelled arrow, and 60 px or more otherwise.
-- **Labels** are bound text: the text has `containerId: <shape>`, the shape lists `{"type": "text", "id": <label>}` in `boundElements`, and the text uses `textAlign: "center"`, `verticalAlign: "middle"`. Write the words in both `text` and `originalText`; `fit` wraps from `originalText` and sets `text`, `x`, `y`, `width` and `height`, so write those four as zero. When planning a shape, count about 12 px per character mixed case (about 15 all-caps) at font size 20. The text room inside a shape is its width minus 20 px for a rectangle, about 0.7 × width minus 20 px for an ellipse, and about half its width minus 20 px for a diamond. When a label needs more, widen the shape in 20 px steps.
+- **Labels** are bound text: the text has `containerId: <shape>`, the shape lists `{"type": "text", "id": <label>}` in `boundElements`, and the text uses `textAlign: "center"`, `verticalAlign: "middle"`. Write the words in both `text` and `originalText`; `fit` wraps from `originalText` and sets `text`, `x`, `y`, `width` and `height`, so write those four as zero. When planning a shape, count about 12 px per character mixed case (about 15 all-caps) at font size 20. The text room inside a shape is its width minus 20 px for a rectangle (minus 56 px when it carries an icon), about 0.7 × width minus 20 px for an ellipse, and about half its width minus 20 px for a diamond. When a label needs more, widen the shape in 20 px steps.
 - **Arrows** are polylines: `points` relative to the arrow's `x`/`y`, two points for straight, more for elbows, `roundness: null`. Both ends bind as `{"elementId": <shape>, "mode": "orbit", "fixedPoint": [fx, fy], "gap": <gap>}`, where `fixedPoint` is the attachment point as a fraction of the shape's box (`[1, 0.5]` is the middle of the right edge) and `gap` is `5 + strokeWidth / 2`. The end point sits `gap` px out from the shape's edge at that point. List the arrow in both shapes' `boundElements` as `{"type": "arrow", "id": <arrow>}`.
 - **Arrow labels** are text with `containerId: <arrow>`, listed in the arrow's `boundElements`, written like other labels but with `x`/`y` at the arrow's midpoint: `fit` keeps the text's centre there. Excalidraw opens a gap in the line around it, so it reads beside the arrow; give that segment room for the label plus 40 px or more of visible line.
 - **Zones** enclose their children with 40 px or more of padding. The title is free text, size 20, `textAlign: "left"`, 20 px in from the zone's top-left corner; `fit` keeps its left edge.
+- **Icons** go on rectangle nodes only: each node takes its role's icon, unless the brief names another for it or `none`. Add each with `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs icon scene.excalidraw <node> <icon>`, the icon written as the style or brief gives it. It adds the image `<node>-icon` in the node's top-left corner and its data under `files`, and `fit` then wraps the label clear of that corner. When `icon` fails (offline, unknown name, rejected source), the node goes without its icon and the scene is unchanged: carry on, and return the node with the message.
 - **Order**: zones first, then shapes, then arrows, so that zones sit behind their contents. Each label follows its shape or arrow.
 
 ### Checklist
@@ -109,12 +110,13 @@ Run by the subagent on a brief that asks for a **Change**. It is a retouch: ever
 
 ### Editing rules
 
-- **Move** existing elements with `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs move scene.excalidraw <ids> <dx> <dy>`, ids comma-separated. It carries their bound text and re-anchors the ends of every arrow bound to them, keeping the arrows' bends. Moving shapes by hand leaves arrows dangling. When a move turns an elbow arrow's first or last segment diagonal, patch the bend next to it.
+- **Move** existing elements with `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs move scene.excalidraw <ids> <dx> <dy>`, ids comma-separated. It carries their bound text and icons and re-anchors the ends of every arrow bound to them, keeping the arrows' bends. Moving shapes by hand leaves arrows dangling. When a move turns an elbow arrow's first or last segment diagonal, patch the bend next to it.
 - **New nodes** go into free space next to their logical neighbours, aligned to the existing column or row: read the column or row from the coordinates and the render. When there is no room, `move` the whole column, row or zone behind the new node in one call, then place it. When the structure is unclear, take free space at the drawing's edge.
 - **New elements** are in minimal form with semantic ids. Ids already in the drawing stay as they are, readable or not, and so do their bindings.
 - **Style** is the drawing's own (see **Diagram style**): copy the style keys (`fontFamily`, `roughness`, `strokeWidth`, colours, `roundness`) from an existing element of the same diagram role, else the nearest one.
 - **Rename**: set the label's `text` and `originalText`, then fit it. **Recolour**: change `backgroundColor` or `strokeColor` only.
 - **New arrows** bind to existing shapes as in **Arrows**: append `{"type": "arrow", "id": <arrow>}` to each shape's `boundElements`.
+- **Icons**: add, swap or drop one (`none`) with `icon` as in **Icons**, then fit the node's label.
 
 ## Diagram style
 
@@ -130,6 +132,7 @@ Run by the main session before writing the brief.
    - `branches` is replaced as a whole list.
    - Roles under **Removed roles** are gone: their concepts take the nearest remaining role, else `node`.
    - A `transparent` background becomes `#ffffff`, and the relay says so.
+   - An `icon` given as a `.svg` path is relative to the style file: write it into the brief as an absolute path.
 3. **Brief.** Write the resolved style into the brief's **Style**: every global, each role that differs from the default with all its keys, the removed roles, and the notes.
 
 When editing a drawing, the style in force is the drawing's own: new elements copy the look of the elements already there. Restyle the whole drawing only when the request asks for it.
@@ -153,9 +156,9 @@ A style file has these headings, in this order; a project file includes only the
 - legend: <on request | always>
 
 ## Roles
-| Diagram role | Shape | Fill | Stroke |
-| --- | --- | --- | --- |
-| `<role>` | <shape> | <colour> | <colour and style> |
+| Diagram role | Shape | Fill | Stroke | Icon |
+| --- | --- | --- | --- | --- |
+| `<role>` | <shape> | <colour> | <colour and style> | <icon> |
 
 ## Removed roles
 - `<role>`
@@ -170,20 +173,25 @@ A style file has these headings, in this order; a project file includes only the
 
 **Roles**:
 
-| Diagram role | Shape | Fill | Stroke |
-| --- | --- | --- | --- |
-| `node` | rectangle, `roundness: {"type": 3}` | `#a5d8ff` | ink |
-| `decision` | diamond | `#ffd8a8` | ink |
-| `terminal` | ellipse | `#ffffff` | ink |
-| `datastore` | rectangle, `roundness: null` | `#b2f2bb` | ink |
-| `actor` | rectangle, `roundness: {"type": 3}` | `#fcc2d7` | ink |
-| `external` | rectangle, `roundness: {"type": 3}` | `#e9ecef` | ink |
-| `zone` | rectangle, behind its children, title as free text at its top left (see **Zones**) | `transparent`; `#f8f9fa` when nested | `#868e96`, `strokeStyle: "dashed"` |
-| `note` | rectangle, `roundness: null` | `#ffec99` | ink |
-| `arrow` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "solid"` |
-| `arrow-secondary` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "dashed"` |
-| `link` | arrow, no arrowheads; only for note anchors and mind-map branches | — | `#868e96`, `strokeStyle: "dotted"` |
-| `text` | text, `fontSize: 20`; the diagram's title takes 28 | — | ink |
+| Diagram role | Shape | Fill | Stroke | Icon |
+| --- | --- | --- | --- | --- |
+| `node` | rectangle, `roundness: {"type": 3}` | `#a5d8ff` | ink | `none` |
+| `decision` | diamond | `#ffd8a8` | ink | `none` |
+| `terminal` | ellipse | `#ffffff` | ink | `none` |
+| `datastore` | rectangle, `roundness: null` | `#b2f2bb` | ink | `database` |
+| `actor` | rectangle, `roundness: {"type": 3}` | `#fcc2d7` | ink | `user` |
+| `external` | rectangle, `roundness: {"type": 3}` | `#e9ecef` | ink | `globe` |
+| `zone` | rectangle, behind its children, title as free text at its top left (see **Zones**) | `transparent`; `#f8f9fa` when nested | `#868e96`, `strokeStyle: "dashed"` | `none` |
+| `note` | rectangle, `roundness: null` | `#ffec99` | ink | `none` |
+| `arrow` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "solid"` | — |
+| `arrow-secondary` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "dashed"` | — |
+| `link` | arrow, no arrowheads; only for note anchors and mind-map branches | — | `#868e96`, `strokeStyle: "dotted"` | — |
+| `text` | text, `fontSize: 20`; the diagram's title takes 28 | — | ink | — |
+
+**Icons**: an icon is a Lucide name (lucide.dev), a `.svg` path, a `https://cdn.jsdelivr.net/...` URL pinned with `@x.y.z` or `@<commit>`, or `none`. Only `currentColor` in an icon takes the ink; every other colour stays as drawn.
+
+- **Logo sources** to point users at: Iconify's browser (icon-sets.iconify.design: `logos`, `devicon`, `simple-icons`, `gcp`), the AWS and Azure architecture-icon ZIPs, and `cncf/artwork`.
+- **Trademarks**: a brand logo is the project's responsibility; it goes in unaltered, and the node's label still names the product.
 
 **Highlight**, only when the brief asks to highlight something: the element keeps its role's shape and takes fill `#ffc9c9`, stroke `#e03131`, `strokeWidth: 4`. The extra width keeps the emphasis visible without colour.
 

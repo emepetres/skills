@@ -480,7 +480,7 @@ function fit(scenePath, ...ids) {
 
     let lines = (text.originalText ?? text.text).split("\n");
     if (container) {
-      // A node with an icon keeps its centred label 28 px clear of both sides, clear of the icon's slot.
+      // A node with an icon keeps its centred label clear of the icon's slot on both sides (28 px; SKILL.md's Labels plans with it).
       const iconMargin = elements.has(`${container.id}-icon`) ? ICON.inset + ICON.slot : 0;
       const room = iconMargin ? Math.min(boundTextMaxWidth(container, text), container.width - 2 * iconMargin) : boundTextMaxWidth(container, text);
       lines = lines.flatMap((line) => wrap(line, room, measure, (word, width) =>

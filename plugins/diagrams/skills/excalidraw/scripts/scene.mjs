@@ -22,7 +22,11 @@
 //
 // Font tables: measured from @excalidraw/cli@1.4.0 by gen-font-metrics.mjs, at the end of this file.
 //
-// embed: the chunk mirrors upstream encodePngMetadata (packages/excalidraw/data/image.ts):
+// Ported in part from Excalidraw (https://github.com/excalidraw/excalidraw, MIT, see ../LICENSE-excalidraw):
+// the bound-text box in fit (TEXT_BOX) follows packages/element/src/textElement.ts.
+//
+// embed: the chunk takes upstream's format (encodePngMetadata, packages/excalidraw/data/image.ts), written here
+// in front of any other tEXt rather than before IEND, since decoders read only the first tEXt:
 // keyword application/vnd.excalidraw+json, text = JSON of
 // {version: "1", encoding: "bstring", compressed: true, encoded: <deflated UTF-8 as a Latin-1 byte string>}.
 // tEXt is Latin-1, so the encoded form is the one that keeps non-ASCII labels intact.
@@ -61,11 +65,13 @@ function embed(pngPath, scenePath) {
   };
   const sceneChunk = makeChunk("tEXt", Buffer.from(`${KEY}\0${JSON.stringify(encoded)}`, "latin1"));
 
+  // Editors read the first tEXt chunk only, so the scene goes in front of every other tEXt, else before IEND.
+  const at = chunks.findIndex((chunk) => chunk.type === "tEXt" || chunk.type === "IEND");
   const parts = [PNG_SIGNATURE];
-  for (const chunk of chunks) {
-    if (chunk.type === "IEND") parts.push(sceneChunk);
+  chunks.forEach((chunk, i) => {
+    if (i === at) parts.push(sceneChunk);
     if (!isSceneChunk(chunk)) parts.push(chunk.bytes);
-  }
+  });
   writeFileSync(pngPath, Buffer.concat(parts));
 }
 
@@ -92,7 +98,8 @@ function makeChunk(type, data) {
 }
 
 // extract: the scene is detected by content, not by extension, as upstream's decoders do (data/image.ts, data/encode.ts):
-// - PNG: the first tEXt chunk only, keyword application/vnd.excalidraw+json, holding raw scene JSON or the encoded wrapper;
+// - PNG: the tEXt chunk keyed application/vnd.excalidraw+json, holding raw scene JSON or the encoded wrapper;
+//   upstream reads only the first tEXt, so a scene behind another tEXt is read here but warned about;
 // - SVG: the payload comment, version 1 (or none) base64 of UTF-8, version 2 base64 of a byte string, either one
 //   holding raw scene JSON or the encoded wrapper;
 // - anything else: plain scene JSON.
@@ -100,8 +107,13 @@ function extract(sourcePath, scenePath) {
   const bytes = readFileSync(sourcePath);
   let text;
   if (bytes.subarray(0, 8).equals(PNG_SIGNATURE)) {
-    const chunk = pngChunks(bytes, sourcePath).find((c) => c.type === "tEXt");
-    if (!chunk || !isSceneChunk(chunk)) throw new Refusal(noScene(sourcePath));
+    const texts = pngChunks(bytes, sourcePath).filter((c) => c.type === "tEXt");
+    const chunk = texts.find(isSceneChunk);
+    if (!chunk) throw new Refusal(noScene(sourcePath));
+    if (chunk !== texts[0]) {
+      const keyword = texts[0].data.toString("latin1").split("\0")[0];
+      warn(`${sourcePath}'s first tEXt chunk is "${keyword}", and editors read only that one, so they can't open its scene: writing it back with embed fixes it`);
+    }
     text = unwrap(chunk.data.toString("latin1").slice(KEY.length + 1), sourcePath);
   } else {
     const source = bytes.toString("utf8");
@@ -191,13 +203,13 @@ function move(scenePath, idList, dxText, dyText) {
   const unknown = [...ids].filter((id) => !byId.has(id));
   if (unknown.length) throw new Refusal(`no element with id ${unknown.join(", ")} in ${scenePath}`);
 
-  const isArrow = (element) => element.type === "arrow";
+  const isBindableArrow = (element) => element.type === "arrow"; // a line takes no binding
   const boundTo = (arrow, end) => arrow[end]?.elementId;
   const carried = carriedWith(scene.elements, ids);
-  const movedShapes = new Set([...carried].filter((id) => !isArrow(byId.get(id))));
-  const whole = new Set([...carried].filter((id) => isArrow(byId.get(id))));
+  const movedShapes = new Set([...carried].filter((id) => !isBindableArrow(byId.get(id))));
+  const whole = new Set([...carried].filter((id) => isBindableArrow(byId.get(id))));
   for (const element of scene.elements) {
-    if (isArrow(element) && movedShapes.has(boundTo(element, "startBinding")) && movedShapes.has(boundTo(element, "endBinding"))) {
+    if (isBindableArrow(element) && movedShapes.has(boundTo(element, "startBinding")) && movedShapes.has(boundTo(element, "endBinding"))) {
       whole.add(element.id);
     }
   }
@@ -205,7 +217,7 @@ function move(scenePath, idList, dxText, dyText) {
     movedShapes.has(element.id) || whole.has(element.id) ||
     (element.type === "text" && (movedShapes.has(element.containerId) || whole.has(element.containerId))));
   const reanchored = scene.elements.filter((element) =>
-    isArrow(element) && !whole.has(element.id) && [boundTo(element, "startBinding"), boundTo(element, "endBinding")].some((id) => movedShapes.has(id)));
+    isBindableArrow(element) && !whole.has(element.id) && [boundTo(element, "startBinding"), boundTo(element, "endBinding")].some((id) => movedShapes.has(id)));
 
   // Refusals: the whole call is refused and the scene left as it was, so the rest of the edit can go ahead.
   const refusals = [];
@@ -238,7 +250,7 @@ function move(scenePath, idList, dxText, dyText) {
       const index = end === "startBinding" ? 0 : points.length - 1;
       const shape = byId.get(arrow[end].elementId);
       const fixedPoint = arrow[end].fixedPoint ?? nearestFixedPoint(oldBoxes.get(shape.id), points[index]);
-      const gap = 5 + (arrow.strokeWidth ?? 2) / 2;
+      const gap = orbitGap(arrow);
       arrow[end] = { ...arrow[end], mode: "orbit", fixedPoint, gap };
       delete arrow[end].focus;
       points[index] = orbitPoint(box(shape), fixedPoint, gap);
@@ -400,6 +412,9 @@ function labelAnchor(arrow) {
   return [arrow.x + px, arrow.y + py];
 }
 
+// The gap SKILL.md's Arrows gives an orbit binding: 5 px plus half the arrow's stroke.
+const orbitGap = (arrow) => 5 + (arrow.strokeWidth ?? 2) / 2;
+
 // The attachment point on a shape's box, pushed `gap` px outward: across the edge it lies on, else away from the centre.
 function orbitPoint({ x, y, width, height }, [fx, fy], gap) {
   const [px, py] = [x + fx * width, y + fy * height];
@@ -433,8 +448,8 @@ const warn = (message) => console.error(`scene.mjs: warning: ${message}`);
 
 // fit: the editor stores each text's measured size and the VS Code extension clips the text to it,
 // re-measuring only a text that is edited there. Widths come from the per-glyph advance tables at the
-// end of this file, plus a margin for the kerning they ignore. Wrapping and placement follow upstream
-// (packages/element/src/textElement.ts, getBoundTextMaxWidth and getBoundTextElementPosition).
+// end of this file, plus a margin for the kerning they ignore. Wrapping is greedy at spaces;
+// the room it wraps to and the text's place in its container are upstream's (TEXT_BOX below).
 
 const KERNING_MARGIN = 1.02;
 const MISSING_GLYPH_EM = 1.0; // glyphs outside the tables: CJK measures 1.0 em in the CLI
@@ -457,7 +472,7 @@ function fit(scenePath, ...ids) {
     const font = fonts[text.fontFamily];
     if (!font && !warned.has(text.fontFamily)) {
       warned.add(text.fontFamily);
-      console.error(`scene.mjs: warning: fontFamily ${text.fontFamily} has no table; counting ${UNKNOWN_FONT_EM} em per character`);
+      warn(`fontFamily ${text.fontFamily} has no table; counting ${UNKNOWN_FONT_EM} em per character`);
     }
     const measure = (line) => lineWidth(line, font) * text.fontSize;
     const lineHeight = text.lineHeight ?? font?.lineHeight ?? 1.25;
@@ -478,6 +493,7 @@ function fit(scenePath, ...ids) {
   }
   writeFileSync(scenePath, serialize(scene));
   for (const line of report) console.log(line);
+  console.log(`fitted ${ids.length} ${ids.length === 1 ? "text" : "texts"}: ${ids.join(", ")}`);
 }
 
 function fontMetrics() {
@@ -517,39 +533,33 @@ function wrap(line, room, measure, tooWide) {
 
 const isArrow = (element) => element.type === "arrow" || element.type === "line";
 
+// The box a container's bound text lays out in, per container type, as upstream's getBoundTextMaxWidth,
+// getBoundTextMaxHeight and getContainerCoords compute it: the inset from the container's edge on each axis
+// (before the padding) and the room along it. Every other container type is a rectangle.
+const TEXT_BOX = {
+  ellipse: { inset: (side) => (side / 2) * (1 - Math.SQRT1_2), room: (side) => Math.round((side / 2) * Math.SQRT2) },
+  diamond: { inset: (side) => side / 4, room: (side) => Math.round(side / 2) },
+  rectangle: { inset: () => 0, room: (side) => side },
+};
+const textBox = (container) => TEXT_BOX[container.type] ?? TEXT_BOX.rectangle;
+
 function boundTextMaxWidth(container, text) {
-  const { width } = container;
-  if (isArrow(container)) return Math.max(0.7 * width, text.fontSize * 11);
-  if (container.type === "ellipse") return Math.round((width / 2) * Math.SQRT2) - BOUND_TEXT_PADDING * 2;
-  if (container.type === "diamond") return Math.round(width / 2) - BOUND_TEXT_PADDING * 2;
-  return width - BOUND_TEXT_PADDING * 2;
+  if (isArrow(container)) return Math.max(0.7 * container.width, text.fontSize * 11);
+  return textBox(container).room(container.width) - BOUND_TEXT_PADDING * 2;
 }
 
 function boundTextMaxHeight(container) {
-  const { height } = container;
-  if (container.type === "ellipse") return Math.round((height / 2) * Math.SQRT2) - BOUND_TEXT_PADDING * 2;
-  if (container.type === "diamond") return Math.round(height / 2) - BOUND_TEXT_PADDING * 2;
-  return height - BOUND_TEXT_PADDING * 2;
+  return textBox(container).room(container.height) - BOUND_TEXT_PADDING * 2;
 }
 
 // Bound text takes the editor's position in its box. An arrow label keeps its centre, free text the
 // edge its textAlign names; both keep their top.
 function place(text, width, height, container) {
   if (container && !isArrow(container)) {
-    let insetX = BOUND_TEXT_PADDING;
-    let insetY = BOUND_TEXT_PADDING;
-    if (container.type === "ellipse") {
-      insetX += (container.width / 2) * (1 - Math.SQRT1_2);
-      insetY += (container.height / 2) * (1 - Math.SQRT1_2);
-    }
-    if (container.type === "diamond") {
-      insetX += container.width / 4;
-      insetY += container.height / 4;
-    }
     const roomX = boundTextMaxWidth(container, text);
     const roomY = boundTextMaxHeight(container);
-    const left = container.x + insetX;
-    const top = container.y + insetY;
+    const left = container.x + BOUND_TEXT_PADDING + textBox(container).inset(container.width);
+    const top = container.y + BOUND_TEXT_PADDING + textBox(container).inset(container.height);
     text.x = text.textAlign === "left" ? left : text.textAlign === "right" ? left + roomX - width : left + (roomX - width) / 2;
     text.y = text.verticalAlign === "top" ? top : text.verticalAlign === "bottom" ? top + roomY - height : top + (roomY - height) / 2;
   } else if (container) {

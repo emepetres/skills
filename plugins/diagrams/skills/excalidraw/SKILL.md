@@ -13,13 +13,15 @@ The main session writes the brief and relays the result. A subagent runs the **d
 
 ## Main session
 
-1. **Target.** Take the path from the request, or from the context (a doc that should show the diagram, a folder the user named). The extension decides the format: `.svg` gives SVG, and `.png` or no extension gives PNG. The name always ends in `.excalidraw.svg` or `.excalidraw.png`: add whatever part is missing (`flow` → `flow.excalidraw.png`, `flow.svg` → `flow.excalidraw.svg`) and mention it when relaying. When neither the request nor the context places the file, ask where it goes.
+1. **Target.** To change a drawing, the target is that file, under its own name and format: a `.excalidraw` file stays `.excalidraw`, and PNG and SVG convert into each other only when the user asks. To draw a new one, take the path from the request, or from the context (a doc that should show the diagram, a folder the user named). The extension decides the format: `.svg` gives SVG, and `.png` or no extension gives PNG. The name always ends in `.excalidraw.svg` or `.excalidraw.png`: add whatever part is missing (`flow` → `flow.excalidraw.png`, `flow.svg` → `flow.excalidraw.svg`) and mention it when relaying. When neither the request nor the context places the file, ask where it goes.
 2. **Brief.** Write it self-contained, since the subagent sees nothing else:
-   - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping, highlight or legend they asked for.
+   - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping, highlight or legend they asked for. On a change, **Change** instead: what to add, rename, recolour or move, in the user's words, and the ids it affects when you know them.
    - **Target**: the absolute path from step 1.
-   - **Style**: `default`, or the project style resolved as in **Finding the style**.
-3. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and run its **Drawing loop** on this brief." On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute path of this file. On hosts without subagents, run the loop inline.
-4. **Relay** the path, the ids added, any remaining issues, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
+   - **Style**: `default`, or the project style resolved as in **Finding the style**; on a change, `the drawing's own`.
+
+   Each retouch gets a fresh brief: the image carries all the state.
+3. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and run its **Drawing loop** on this brief", or its **Edit loop** on a change. On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute path of this file. On hosts without subagents, run the loop inline.
+4. **Relay** the path, the ids added or touched, any remaining issues, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
 
 ### Missing dependency
 
@@ -88,6 +90,31 @@ On a dependency failure, stop at once: the round doesn't count, and the target s
 3. No crossing that a different order or placement would avoid.
 4. Each zone contains exactly what it claims to.
 5. It reads at normal size: no cramped corners, no huge gaps.
+
+## Edit loop
+
+Run by the subagent on a brief that asks for a **Change**. It is a retouch: every element the brief doesn't name keeps its exact line in the scene. Tools and the round cap are as in the **Drawing loop**.
+
+1. **Extract** into a fresh temp directory, as in **Drawing loop** step 1: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs extract <target> scene.excalidraw`. It writes one element per line, `files` last. A dependency failure ends the loop as in **Dependency failure**. Any other refusal, such as an image with no Excalidraw scene, ends it too: leave the target untouched and return the message.
+2. **Baseline**: `check scene.excalidraw`. These issues were already in the drawing: mention them at hand-over and leave them alone.
+3. **Patch** `scene.excalidraw` with your edit tool, element by element, by id, following **Editing rules** and **Excalidraw scene rules**. Keep the rest of the file as it is.
+4. **Fit** the texts written or edited this round, as in the **Drawing loop**'s **Fit**.
+5. **Check**: `check scene.excalidraw --element-ids <touched and added ids, comma-separated>`. Issues reported here block as in the **Drawing loop**'s **Check**.
+6. **Look** as in the **Drawing loop**'s **Look**, and judge the touched and added elements against the **Checklist**.
+7. **Fix and repeat** from step 3, at most 3 rounds as in the **Drawing loop**.
+8. **Write back** to the target, in its own format:
+   - PNG and SVG: as in the **Drawing loop**'s **Write the target**. An SVG write migrates the scene's bindings to the current format through the CLI's `restore`; ids and `files` are kept.
+   - `.excalidraw`: copy `scene.excalidraw` over the target.
+9. **Return** the target path, the ids touched and added, each remaining issue with its ids, and the issues from step 2. Delete the temp directory.
+
+### Editing rules
+
+- **Move** existing elements with `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs move scene.excalidraw <ids> <dx> <dy>`, ids comma-separated. It carries their bound text and re-anchors the ends of every arrow bound to them, keeping the arrows' bends. Moving shapes by hand leaves arrows dangling. When a move turns an elbow arrow's first or last segment diagonal, patch the bend next to it.
+- **New nodes** go into free space next to their logical neighbours, aligned to the existing column or row: read the column or row from the coordinates and the render. When there is no room, `move` the whole column, row or zone behind the new node in one call, then place it. When the structure is unclear, take free space at the drawing's edge.
+- **New elements** are in minimal form with semantic ids. Ids already in the drawing stay as they are, readable or not, and so do their bindings.
+- **Style** is the drawing's own (see **Diagram style**): copy the style keys (`fontFamily`, `roughness`, `strokeWidth`, colours, `roundness`) from an existing element of the same diagram role, else the nearest one.
+- **Rename**: set the label's `text` and `originalText`, then fit it. **Recolour**: change `backgroundColor` or `strokeColor` only.
+- **New arrows** bind to existing shapes as in **Arrows**: append `{"type": "arrow", "id": <arrow>}` to each shape's `boundElements`.
 
 ## Diagram style
 

@@ -15,11 +15,11 @@ The main session writes the brief and relays the result. A subagent runs the **d
 
 1. **Target.** Take the path from the request, or from the context (a doc that should show the diagram, a folder the user named). The extension decides the format: `.svg` gives SVG, and `.png` or no extension gives PNG. The name always ends in `.excalidraw.svg` or `.excalidraw.png`: add whatever part is missing (`flow` → `flow.excalidraw.png`, `flow.svg` → `flow.excalidraw.svg`) and mention it when relaying. When neither the request nor the context places the file, ask where it goes.
 2. **Brief.** Write it self-contained, since the subagent sees nothing else:
-   - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping or emphasis they asked for.
+   - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping, highlight or legend they asked for.
    - **Target**: the absolute path from step 1.
-   - **Style**: `default`.
+   - **Style**: `default`, or the project style resolved as in **Finding the style**.
 3. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and run its **Drawing loop** on this brief." On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute path of this file. On hosts without subagents, run the loop inline.
-4. **Relay** the path, the ids added and any remaining issues. The render is the subagent's to look at: open it only when the user asks.
+4. **Relay** the path, the ids added, any remaining issues, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks.
 
 ## Drawing loop
 
@@ -31,7 +31,7 @@ Run by the subagent on one brief.
 EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli@1.4.0 check scene.excalidraw
 ```
 
-1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), following **Excalidraw scene rules** and the brief's style. Write it by hand or generate it with a throwaway script in that directory.
+1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), following **Excalidraw scene rules** and the brief's style: the **Default style** with the brief's overrides applied. Write it by hand or generate it with a throwaway script in that directory.
 2. **Check**: `check scene.excalidraw`. Errors block the hand-over. Fix a warning when the fix is local and cheap; otherwise carry it as a remaining issue.
 3. **Look**: `render scene.excalidraw --out look.png`, open `look.png` and judge it against the **Checklist**, every round, including rounds where `check` is clean.
 4. **Fix and repeat** from step 2, patching the elements involved by id. A round is one pass of steps 2–4; stop after round 3. When the cap is hit with issues left, hand over anyway and list them.
@@ -59,11 +59,59 @@ EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli
 4. Each zone contains exactly what it claims to.
 5. It reads at normal size: no cramped corners, no huge gaps.
 
-## Default diagram style
+## Diagram style
 
-A **diagram style** gives each **diagram role** its own look. Give each concept the diagram role that fits it; a concept no diagram role fits takes the nearest one, else `node`.
+A **diagram style** gives each **diagram role** its own look. Give each concept the diagram role that fits it; a concept no diagram role fits takes the nearest one, else `node`. Every colour in the drawing comes from the style in force.
+
+### Finding the style
+
+Run by the main session before writing the brief.
+
+1. **Pointer.** A project style is a Markdown file that a steering file already in context, or the request, points at. That pointer is the only way to it. With no pointer, the style is `default`, with no question asked.
+2. **Resolve** the file onto the **Default style**, key by key:
+   - A key the file leaves out keeps its default value, and so does every role it never names. A blank table cell counts as left out.
+   - `branches` is replaced as a whole list.
+   - Roles under **Removed roles** are gone: their concepts take the nearest remaining role, else `node`.
+   - A `transparent` background becomes `#ffffff`, and the relay says so.
+3. **Brief.** Write the resolved style into the brief's **Style**: every global, each role that differs from the default with all its keys, the removed roles, and the notes.
+
+When editing a drawing, the style in force is the drawing's own: new elements copy the look of the elements already there. Restyle the whole drawing only when the request asks for it.
+
+### Style file contract
+
+A style file has these headings, in this order; a project file includes only the ones it changes. The **Default style** below follows the same contract. Asked to write a style file for a project, fill in this skeleton with only the keys that differ from the default, save it where the user says, and give them the one-line pointer to add to their steering file.
+
+````markdown
+# Diagram style: <project>
+
+## Globals
+- fontFamily: <number>
+- roughness: <0–2>
+- fillStyle: <solid | hachure | cross-hatch>
+- strokeWidth: <px>
+- ink: <colour>
+- background: <colour>
+- highlight: fill <colour>, stroke <colour>, strokeWidth <px>
+- branches: <colour>, <colour>, …
+- legend: <on request | always>
+
+## Roles
+| Diagram role | Shape | Fill | Stroke |
+| --- | --- | --- | --- |
+| `<role>` | <shape> | <colour> | <colour and style> |
+
+## Removed roles
+- `<role>`
+
+## Notes
+<free prose: conventions the keys above don't capture>
+````
+
+### Default style
 
 **Globals**: `fontFamily: 5` (Excalifont), `roughness: 1`, `fillStyle: "solid"`, `strokeWidth: 2`, ink `#1e1e1e` as `strokeColor` for shapes, arrows and text, background `#ffffff`. The background is always opaque.
+
+**Roles**:
 
 | Diagram role | Shape | Fill | Stroke |
 | --- | --- | --- | --- |
@@ -80,6 +128,8 @@ A **diagram style** gives each **diagram role** its own look. Give each concept 
 | `link` | arrow, no arrowheads; only for note anchors and mind-map branches | — | `#868e96`, `strokeStyle: "dotted"` |
 | `text` | text, `fontSize: 20`; the diagram's title takes 28 | — | ink |
 
-**Highlight**, only when the brief asks for emphasis: fill `#ffc9c9`, stroke `#e03131`, `strokeWidth: 4`. The extra width keeps the emphasis visible without colour.
+**Highlight**, only when the brief asks to highlight something: the element keeps its role's shape and takes fill `#ffc9c9`, stroke `#e03131`, `strokeWidth: 4`. The extra width keeps the emphasis visible without colour.
 
 **Branches**, cycled in this order wherever branches need telling apart: `#a5d8ff`, `#ffec99`, `#b2f2bb`, `#fcc2d7`, `#ffd8a8`, `#e9ecef`.
+
+**Legend**: on request. A `legend: always` style draws one on every diagram. The legend is a `note` box in a free corner, outside every zone, holding one small swatch per role the diagram uses (filled and stroked like the role, arrows as a short line) with free text naming what that role stands for in this diagram.

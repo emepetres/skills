@@ -15,7 +15,7 @@ Placement for the **Drawing loop** in `SKILL.md`. Plan the whole grid before wri
 All multiples of 20, so every coordinate stays on the grid.
 
 - **Box** 180×80. **Diamond** 180×120, set 20 px higher than the boxes in its row so the centres line up.
-- **Text**: plan about 11 px per character mixed case, and about 14 all-caps, at font size 20, against the text room given under **Labels** in `SKILL.md`. A shape that needs more grows about its centre in 20 px steps, and the column spacing grows with it so the gaps below still hold.
+- **Text**: plan each shape's width as **Labels** in `SKILL.md` says. A shape that grows, grows about its centre, and the column spacing grows with it so the gaps below still hold.
 - **Gaps**: 80 px or more where the arrow across the gap carries a label, 60 px or more otherwise. Between shapes in neighbouring zones, add both zones' padding and 40 px between the borders.
 
 ## Patterns
@@ -34,7 +34,7 @@ The renderer centres an arrow's label on the midpoint of its path and ignores th
 
 - A labelled arrow has 2 or 4 points.
 - Route it so that its midpoint falls in free space, clear of every zone and lane border, with the room **Arrow labels** in `SKILL.md` asks for.
-- Write that midpoint into the label: `x` = midpoint x minus half the label's width, `y` = midpoint y minus half its height. `check` reads the stored `x/y`, so this keeps it in step with the render.
+- Write that midpoint into the label's `x/y`, as **Arrow labels** in `SKILL.md` describes. `check` reads the stored `x/y`, so this keeps it in step with the render.
 - A long return arrow carries no label. Its gate, the decision it leaves, carries the meaning: label the gate's other outgoing arrows, so the return reads as the remaining branch.
 
 ## Arrows

@@ -21,7 +21,7 @@ The main session writes the brief and relays the result. A subagent runs the **d
 
    Each retouch gets a fresh brief: the image carries all the state.
 3. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and run its **Drawing loop** on this brief", or its **Edit loop** on a change. On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute path of this file. On hosts without subagents, run the loop inline.
-4. **Relay** the path, the ids added or touched, any remaining issues, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
+4. **Relay** the path, the ids added or touched, any remaining issues, every refusal and warning, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
 
 ### Missing dependency
 
@@ -94,7 +94,7 @@ On a dependency failure, stop at once: the round doesn't count, and the target s
 
 Run by the subagent on a brief that asks for a **Change**. It is a retouch: every element the brief doesn't name keeps its exact line in the scene. Tools and the round cap are as in the **Drawing loop**.
 
-1. **Extract** into a fresh temp directory, as in **Drawing loop** step 1: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs extract <target> scene.excalidraw`. It writes one element per line, `files` last. A dependency failure ends the loop as in **Dependency failure**. Any other refusal, such as an image with no Excalidraw scene, ends it too: leave the target untouched and return the message.
+1. **Extract** into a fresh temp directory, as in **Drawing loop** step 1: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs extract <target> scene.excalidraw`. It writes one element per line, `files` last. A dependency failure ends the loop as in **Dependency failure**. Any other refusal ends it too: leave the target untouched and return the message. Keep the warnings it prints for the return (see **Refusals and warnings**).
 2. **Baseline**: `check scene.excalidraw`. These issues were already in the drawing: mention them at hand-over and leave them alone.
 3. **Patch** `scene.excalidraw` with your edit tool, element by element, by id, following **Editing rules** and **Excalidraw scene rules**. Keep the rest of the file as it is.
 4. **Fit** the texts written or edited this round: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs fit scene.excalidraw <ids…>`.
@@ -104,16 +104,26 @@ Run by the subagent on a brief that asks for a **Change**. It is a retouch: ever
 8. **Write back** to the target, in its own format:
    - PNG and SVG: as in **Drawing loop** step 5. An SVG write migrates the scene's bindings to the current format through the CLI's `restore`; ids and `files` are kept.
    - `.excalidraw`: copy `scene.excalidraw` over the target.
-9. **Return** the target path, the ids touched and added, each remaining issue with its ids, and the issues from step 2. Delete the temp directory.
+9. **Return** the target path, the ids touched and added, each remaining issue with its ids, the issues from step 2, and every refusal and warning. Delete the temp directory.
 
 ### Editing rules
 
-- **Move** existing elements with `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs move scene.excalidraw <ids> <dx> <dy>`, ids comma-separated. It carries their bound text and re-anchors the ends of every arrow bound to them, keeping the arrows' bends. Moving shapes by hand leaves arrows dangling. When a move turns an elbow arrow's first or last segment diagonal, patch the bend next to it.
+- **Move** existing elements with `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs move scene.excalidraw <ids> <dx> <dy>`, ids comma-separated. Name the shapes and `move` carries what belongs to them: their whole group, a frame's children, bound text, free text lying on them (a label drawn over a shape instead of bound to it), and the labels of the arrows it re-anchors. It finds arrows by their bindings and re-anchors only their first and last points, keeping the bends; moving shapes by hand leaves arrows dangling. Shapes drawn inside another shape and arrows with no binding stay put: name those shapes too (a zone with its contents, a hand-drawn figure with its parts) and re-point unbound arrows by hand. When a move turns a bent arrow's first or last segment diagonal, patch the bend next to it.
 - **New nodes** go into free space next to their logical neighbours, aligned to the existing column or row: read the column or row from the coordinates and the render. When there is no room, `move` the whole column, row or zone behind the new node in one call, then place it. When the structure is unclear, take free space at the drawing's edge.
-- **New elements** are in minimal form with semantic ids. Ids already in the drawing stay as they are, readable or not, and so do their bindings.
+- **New elements** are in minimal form with semantic ids. Ids already in the drawing stay as they are, readable or not, and so do their bindings, legacy `focus`/`gap` and hybrid ones included: only the arrows you write and the ends `move` re-anchors take the orbit form.
 - **Style** is the drawing's own (see **Diagram style**): copy the style keys (`fontFamily`, `roughness`, `strokeWidth`, colours, `roundness`) from an existing element of the same diagram role, else the nearest one.
-- **Rename**: set the label's `text` and `originalText`, then fit it. **Recolour**: change `backgroundColor` or `strokeColor` only.
-- **New arrows** bind to existing shapes as in **Arrows**: append `{"type": "arrow", "id": <arrow>}` to each shape's `boundElements`.
+- **Rename**: set the label's `text` and `originalText`, then fit it. On a hand-made drawing the label is often free text over the shape or in its group. **Recolour**: change `backgroundColor` or `strokeColor` only.
+- **New arrows** bind to existing shapes as in **Arrows**: append `{"type": "arrow", "id": <arrow>}` to each shape's `boundElements`. A shape from an old drawing that still carries `boundElementIds` takes the arrow's id there instead: the editors read that list and ignore `boundElements` while it exists.
+
+### Refusals and warnings
+
+Return each one with its ids and the reason, in the tool's words.
+
+- **Whole drawing**, refused by `extract`: an image with no embedded Excalidraw scene (the user has to export it again with "Embed scene" on), and an `image` element with no file data (the renderer can't draw it). The target stays as it was.
+- **Single operation**, refused by `move`, which then changes nothing: a locked element it would carry, an element leaving its frame (the frame would clip it), and a bound elbow arrow (`elbowed: true`) with only one end moving. Go on with the rest of the edit and place around what stayed. Locked elements stay as they are, by `move` or by hand, unless the request names them; then name them in the `move` call too.
+- **Warnings**, printed by `extract`: sticky notes (the VS Code extension drops them) and features newer than the CLI renderer (kept in the scene, but the render may draw them wrong: judge the look with that in mind).
+
+When a refused operation is essential to the request, finish the rest, write it back, and return what is missing and why.
 
 ## Diagram style
 

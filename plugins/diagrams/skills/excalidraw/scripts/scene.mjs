@@ -6,8 +6,13 @@
 //   extract <image|.excalidraw> <scene>
 //                                    Writes the scene a *.excalidraw.png, *.excalidraw.svg or plain .excalidraw
 //                                    carries to <scene>, losslessly, one element per line with `files` last.
-//   move <scene> <ids> <dx> <dy>     Translates the comma-separated elements and their bound text, in place.
+//                                    Refuses an image with no scene and an image element with no file data;
+//                                    warns on sticky notes and on features newer than the CLI renderer.
+//   move <scene> <ids> <dx> <dy>     Translates the comma-separated elements, in place, with what they carry:
+//                                    their whole group, a frame's children, bound text and free text lying on them.
 //                                    Re-anchors only the first and last point of each arrow bound to them.
+//                                    Refuses the whole call on frame exits, bound elbow arrows, and locked
+//                                    elements that weren't named.
 //
 // The chunk mirrors upstream encodePngMetadata (packages/excalidraw/data/image.ts):
 // keyword application/vnd.excalidraw+json, text = JSON of
@@ -75,36 +80,62 @@ function makeChunk(type, data) {
   return Buffer.concat([length, typeBytes, data, crc]);
 }
 
-// extract: the scene is detected by content, not by extension.
-// Reads the variants this skill writes: PNG tEXt and SVG payload v2 holding the encoded wrapper, and plain JSON.
+// extract: the scene is detected by content, not by extension, as upstream's decoders do (data/image.ts, data/encode.ts):
+// - PNG: the first tEXt chunk only, keyword application/vnd.excalidraw+json, holding raw scene JSON or the encoded wrapper;
+// - SVG: the payload comment, version 1 (or none) base64 of UTF-8, version 2 base64 of a byte string, either one
+//   holding raw scene JSON or the encoded wrapper;
+// - anything else: plain scene JSON.
 function extract(sourcePath, scenePath) {
   const bytes = readFileSync(sourcePath);
   let text;
   if (bytes.subarray(0, 8).equals(PNG_SIGNATURE)) {
-    const chunk = pngChunks(bytes, sourcePath).find(isSceneChunk);
-    if (!chunk) throw new Refusal(`${sourcePath} carries no Excalidraw scene`);
-    text = decodeWrapper(chunk.data.toString("latin1").slice(KEY.length + 1), sourcePath);
+    const chunk = pngChunks(bytes, sourcePath).find((c) => c.type === "tEXt");
+    if (!chunk || !isSceneChunk(chunk)) throw new Refusal(noScene(sourcePath));
+    text = unwrap(chunk.data.toString("latin1").slice(KEY.length + 1), sourcePath);
   } else {
     const source = bytes.toString("utf8");
     const payload = source.match(/<!-- payload-start -->\s*([A-Za-z0-9+/=\s]*?)\s*<!-- payload-end -->/);
     if (payload && source.includes(`payload-type:${KEY}`)) {
-      text = decodeWrapper(Buffer.from(payload[1], "base64").toString("latin1"), sourcePath);
+      const version = Number(source.match(/<!-- payload-version:(\d+) -->/)?.[1] ?? 1);
+      text = unwrap(Buffer.from(payload[1], "base64").toString(version === 1 ? "utf8" : "latin1"), sourcePath);
     } else if (/^\s*<|^\s*$/.test(source)) {
-      throw new Refusal(`${sourcePath} carries no Excalidraw scene`);
+      throw new Refusal(noScene(sourcePath));
     } else {
       text = source;
     }
   }
-  writeFileSync(scenePath, serialize(parseScene(text, sourcePath)));
+  const scene = parseScene(text, sourcePath);
+  const live = scene.elements.filter((element) => !element.isDeleted);
+  const missing = live.filter((element) => element.type === "image" && !scene.files?.[element.fileId]?.dataURL);
+  if (missing.length) {
+    throw new Refusal(`image ${missing.map((e) => e.id).join(", ")} in ${sourcePath} has no file data, so the drawing can't be rendered`);
+  }
+  for (const element of live) {
+    if (element.type === "stickynote") warn(`sticky note ${element.id}: the VS Code extension drops sticky notes when it opens the drawing`);
+    else if (!RENDERER_TYPES.has(element.type)) warn(`${element.id} is a ${element.type}, newer than the CLI renderer: it may render wrong`);
+    for (const [type, key, what] of NEWER_THAN_RENDERER) {
+      if (element.type === type && element[key] != null) warn(`${element.id} uses ${what}, newer than the CLI renderer: it may render wrong`);
+    }
+  }
+  writeFileSync(scenePath, serialize(scene));
 }
 
-function decodeWrapper(text, path) {
+// What the pinned CLI renderer (@excalidraw/utils 0.1.5, about Excalidraw master of 2026-09-10) knows,
+// and the newer features found since. Kept data, possibly drawn wrong.
+const RENDERER_TYPES = new Set(["rectangle", "diamond", "ellipse", "arrow", "line", "freedraw", "text", "image", "frame", "magicframe", "embeddable", "iframe", "selection", "stickynote"]);
+const NEWER_THAN_RENDERER = [["ellipse", "arc", "an ellipse arc (wedge, 2026-12-08)"]];
+
+const noScene = (path) => `${path} carries no Excalidraw scene, so it can't be edited: export it again from Excalidraw with "Embed scene" on`;
+
+// The embedded text is either the scene itself or {encoding: "bstring", compressed, encoded}.
+function unwrap(text, path) {
   let wrapper;
   try {
     wrapper = JSON.parse(text);
   } catch {
     throw new Refusal(`${path} carries an Excalidraw scene in an encoding this script doesn't read`);
   }
+  if (wrapper === null || typeof wrapper !== "object" || !("encoded" in wrapper)) return text;
   if (wrapper.encoding !== "bstring" || typeof wrapper.encoded !== "string") {
     throw new Refusal(`${path} carries an Excalidraw scene in an encoding this script doesn't read`);
   }
@@ -151,28 +182,44 @@ function move(scenePath, idList, dxText, dyText) {
 
   const isArrow = (element) => element.type === "arrow";
   const boundTo = (arrow, end) => arrow[end]?.elementId;
-  const movedShapes = new Set([...ids].filter((id) => !isArrow(byId.get(id))));
-  const whole = new Set([...ids].filter((id) => isArrow(byId.get(id))));
+  const carried = carriedWith(scene.elements, ids);
+  const movedShapes = new Set([...carried].filter((id) => !isArrow(byId.get(id))));
+  const whole = new Set([...carried].filter((id) => isArrow(byId.get(id))));
   for (const element of scene.elements) {
     if (isArrow(element) && movedShapes.has(boundTo(element, "startBinding")) && movedShapes.has(boundTo(element, "endBinding"))) {
       whole.add(element.id);
     }
   }
-  const oldBoxes = new Map([...movedShapes].map((id) => [id, box(byId.get(id))]));
+  const translated = scene.elements.filter((element) =>
+    movedShapes.has(element.id) || whole.has(element.id) ||
+    (element.type === "text" && (movedShapes.has(element.containerId) || whole.has(element.containerId))));
+  const reanchored = scene.elements.filter((element) =>
+    isArrow(element) && !whole.has(element.id) && [boundTo(element, "startBinding"), boundTo(element, "endBinding")].some((id) => movedShapes.has(id)));
 
-  const translate = (element) => {
+  // Refusals: the whole call is refused and the scene left as it was, so the rest of the edit can go ahead.
+  const refusals = [];
+  for (const element of translated) {
+    if (element.locked && !ids.has(element.id)) refusals.push(`${element.id} is locked: name it to move it anyway`);
+  }
+  for (const element of translated) {
+    const frame = byId.get(element.frameId);
+    if (!frame || translated.includes(frame)) continue;
+    const { x, y, width, height } = extent(element);
+    if (!contains(frame, { x: x + dx, y: y + dy, width, height })) refusals.push(`${element.id} would leave frame ${frame.id}, which clips it`);
+  }
+  for (const arrow of reanchored) {
+    if (arrow.elbowed) refusals.push(`${arrow.id} is a bound elbow arrow: moving one end would bend it diagonally`);
+  }
+  if (refusals.length) throw new Refusal(`move refused, scene unchanged:\n  ${refusals.join("\n  ")}`);
+
+  const oldBoxes = new Map([...movedShapes].map((id) => [id, box(byId.get(id))]));
+  for (const element of translated) {
     element.x += dx;
     element.y += dy;
-  };
-  for (const element of scene.elements) {
-    if (movedShapes.has(element.id) || whole.has(element.id)) translate(element);
-    else if (element.type === "text" && (movedShapes.has(element.containerId) || whole.has(element.containerId))) translate(element);
   }
 
-  for (const arrow of scene.elements) {
-    if (!isArrow(arrow) || whole.has(arrow.id)) continue;
+  for (const arrow of reanchored) {
     const ends = ["startBinding", "endBinding"].filter((end) => movedShapes.has(boundTo(arrow, end)));
-    if (!ends.length) continue;
     const before = labelAnchor(arrow);
     const points = arrow.points.map(([px, py]) => [arrow.x + px, arrow.y + py]);
     for (const end of ends) {
@@ -200,6 +247,39 @@ function move(scenePath, idList, dxText, dyText) {
     }
   }
   writeFileSync(scenePath, serialize(scene));
+}
+
+// What a move carries along with the named elements: their whole outermost group, a frame's children,
+// and free text whose innermost enclosing shape moves. Hand-made drawings label shapes with free text
+// laid over them or grouped with them far more often than with bound text.
+function carriedWith(elements, ids) {
+  const carried = new Set(ids);
+  for (let size = -1; size !== carried.size; ) {
+    size = carried.size;
+    const groups = new Set(elements.filter((e) => carried.has(e.id) && e.groupIds?.length).map((e) => e.groupIds.at(-1)));
+    for (const element of elements) {
+      if (element.groupIds?.some((group) => groups.has(group)) || carried.has(element.frameId)) carried.add(element.id);
+    }
+  }
+  const shapes = elements.filter((e) => CONTAINERS.has(e.type) && !e.isDeleted);
+  for (const text of elements) {
+    if (text.type !== "text" || text.containerId || carried.has(text.id)) continue;
+    const inside = shapes.filter((shape) => contains(shape, text));
+    const innermost = inside.sort((a, b) => a.width * a.height - b.width * b.height)[0];
+    if (innermost && carried.has(innermost.id)) carried.add(text.id);
+  }
+  return carried;
+}
+
+const CONTAINERS = new Set(["rectangle", "diamond", "ellipse", "stickynote"]);
+const contains = (outer, inner) =>
+  inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.width <= outer.x + outer.width && inner.y + inner.height <= outer.y + outer.height;
+
+// An element's box; for arrows and lines, the box of their points.
+function extent(element) {
+  if (!Array.isArray(element.points) || !element.points.length) return box(element);
+  const xs = element.points.map((p) => element.x + p[0]), ys = element.points.map((p) => element.y + p[1]);
+  return { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
 }
 
 const box = (element) => ({ x: element.x, y: element.y, width: element.width, height: element.height });
@@ -239,6 +319,8 @@ function nearestFixedPoint({ x, y, width, height }, [ex, ey]) {
 const round = (value, digits = 2) => Math.round(value * 10 ** digits) / 10 ** digits;
 
 const isSceneChunk = (chunk) => chunk.type === "tEXt" && chunk.data.toString("latin1").startsWith(`${KEY}\0`);
+
+const warn = (message) => console.error(`scene.mjs: warning: ${message}`);
 
 function fail(message) {
   console.error(`scene.mjs: ${message}`);

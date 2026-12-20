@@ -16,7 +16,7 @@ All multiples of 20, so every coordinate stays on the grid.
 
 - **Box** 180×80. **Diamond** 180×120, set 20 px higher than the boxes in its row so the centres line up.
 - **Text**: plan about 11 px per character mixed case, and about 14 all-caps, at font size 20, against the text room given under **Labels** in `SKILL.md`. A shape that needs more grows about its centre in 20 px steps, and the column spacing grows with it so the gaps below still hold.
-- **Gaps**: 80 px or more where the arrow across the gap carries a label, 60 px or more otherwise.
+- **Gaps**: 80 px or more where the arrow across the gap carries a label, 60 px or more otherwise. Between shapes in neighbouring zones, add both zones' padding and 40 px between the borders.
 
 ## Patterns
 
@@ -26,7 +26,7 @@ All multiples of 20, so every coordinate stays on the grid.
 - **Fan-in and fan-out.** Arrows converging on one shape enter at spread `fixedPoint`s along its edge (`[0, 0.25]`, `[0, 0.5]`, `[0, 0.75]` on the left edge). A fan-out gets a free column between source and targets, where its elbows split.
 - **Reorder before you reroute.** When two arrows cross, first reorder the column, or move a node to another row or zone. Route around a shape only when no order removes the crossing.
 - **Zones** wrap whole columns or rows, so an arrow crosses a zone border once and never runs along it. The zone's top padding holds its title as well, and arrows that change row keep clear of the title.
-- **No empty cells.** A sparse column (an External column with two nodes) merges into a neighbour or shrinks to its contents; a lane or zone ends at its last node; a short row spreads across the width.
+- **No empty cells.** A blank stretch inside the drawing's bounds is a defect to fix, not a remark. A sparse column (an External column with two nodes) merges into a neighbour or shrinks to its contents; a lane or zone ends at its last node; a short row spreads across the width.
 
 ## Labels
 

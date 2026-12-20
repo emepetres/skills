@@ -19,10 +19,11 @@ The main session writes the brief and relays the result. A subagent runs the **d
    - **Show**: every node, edge and label the diagram needs, in the user's words, and any grouping, highlight, legend or icon they asked for (an icon on a node, or `none` to drop one). On a change, **Change** instead: what to add, rename, recolour, move or give an icon, in the user's words, and the ids it affects when you know them.
    - **Target**: the absolute path from step 1.
    - **Style**: `default`, or the project style resolved as in **Finding the style**; on a change, `the drawing's own`.
+   - **Type**: the diagram type the request implies, as one word: `sequence`, `class`, `er`, `flowchart`, `swimlane`, `mindmap`, `dfd`, `c4`, or `none`. Infer it without asking: when the request mixes types or none fits, name the closest, else `none`. On a change, the type the drawing reads as.
 
    Each retouch gets a fresh brief: the image carries all the state.
-4. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md` and `${CLAUDE_SKILL_DIR}/layout.md`, and run the **Drawing loop** on this brief", or the **Edit loop** on a change. On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute paths of these files. On hosts without subagents, run the loop inline.
-5. **Relay** the path, the ids added or touched, any remaining issues, any node left without its icon and why, every refusal and warning, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
+4. **Delegate.** Start a general-purpose subagent with the brief and this instruction: "Read `${CLAUDE_SKILL_DIR}/SKILL.md`, `${CLAUDE_SKILL_DIR}/layout.md` and, when it exists, `${CLAUDE_SKILL_DIR}/types/<type>.md` for the brief's **Type**, then run the **Drawing loop** on this brief", or the **Edit loop** on a change. On hosts that don't substitute `${CLAUDE_SKILL_DIR}`, give the absolute paths of these files. On hosts without subagents, run the loop inline.
+5. **Relay** the path, the ids added or touched, any remaining issues, the line saying what notation was simplified, any node left without its icon and why, every refusal and warning, and any background the style forced to white. The render is the subagent's to look at: open it only when the user asks. When the subagent returns a missing dependency instead, relay **Missing dependency** below.
 
 ### Missing dependency
 
@@ -47,7 +48,7 @@ EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli
 
 Detection of a missing dependency is lazy: there is no preflight, and the first command that fails for a **dependency reason** ends the loop at once (see **Dependency failure**).
 
-1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), placing it by `layout.md` and following **Excalidraw scene rules** and the brief's style: the **Default style** with the brief's overrides applied. Write it by hand or generate it with a throwaway script in that directory. Then add the **Icons**.
+1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), placing it by `layout.md` and the type file, and following **Excalidraw scene rules** and the brief's style: the **Default style** with the brief's overrides applied. Write it by hand or generate it with a throwaway script in that directory. Then add the **Icons**.
 2. **Fit** the texts written or edited this round, by id: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs fit scene.excalidraw <id>…`. It sets each text's size to what the editor measures, wraps bound text to its shape, and keeps the text's anchor (see **Labels**). It never resizes a shape: for each word it reports as wider than its shape, widen that shape in 20 px steps and fit again.
 3. **Check**: `check scene.excalidraw`. Errors block the hand-over. Fix a warning when the fix is local and cheap; otherwise carry it as a remaining issue.
 4. **Look**: `render scene.excalidraw --out look.png`, open `look.png` and judge it against the **Checklist**, every round, including rounds where `check` is clean.
@@ -55,7 +56,7 @@ Detection of a missing dependency is lazy: there is no preflight, and the first 
 6. **Write the target**, creating its directory if needed:
    - PNG: `render scene.excalidraw --out out.png --scale 2` in the temp directory, then `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs embed out.png scene.excalidraw`. Exit status 0 means the Excalidraw scene is in; then copy `out.png` to the target.
    - SVG: set `appState.exportEmbedScene` to `true`, then `render scene.excalidraw --out <target>`. Confirm the file contains `payload-type:application/vnd.excalidraw+json`: that is the embedded Excalidraw scene.
-7. **Return** the target path, the ids added, and each remaining issue with the ids it involves. Delete the temp directory.
+7. **Return** the target path, the ids added, each remaining issue with the ids it involves, and the **Notation** line if anything was simplified. Delete the temp directory.
 
 ### Dependency failure
 
@@ -82,6 +83,7 @@ On a dependency failure, stop at once: the round doesn't count, and the target s
 - **Arrow labels** are text with `containerId: <arrow>`, listed in the arrow's `boundElements`, written like other labels but with `x`/`y` at the arrow's midpoint: `fit` keeps the text's centre there. Excalidraw opens a gap in the line around it, so it reads beside the arrow; give that segment room for the label plus 40 px or more of visible line.
 - **Zones** enclose their children with 40 px or more of padding. The title is free text, size 20, `textAlign: "left"`, 20 px in from the zone's top-left corner; `fit` keeps its left edge.
 - **Icons** go on rectangle nodes only: each node takes its role's icon, unless the brief names another for it or `none`. Add each with `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs icon scene.excalidraw <node> <icon>`, the icon written as the style or brief gives it. It adds the image `<node>-icon` in the node's top-left corner and its data under `files`, and `fit` then wraps the label clear of that corner. When `icon` fails (offline, unknown name, rejected source), the node goes without its icon and the scene is unchanged: carry on, and return the node with the message.
+- **Notation** that Excalidraw can't draw faithfully is drawn lite, from native parts: an italic name becomes a `«abstract»` stereotype line, an underline a `{static}` suffix, dash-dot `dashed`, and an icon inside a notation shape (a BPMN task or event type) a short word in or under it. Return one line naming each simplification, such as "Simplified: italics as «abstract», dash-dot as dashed". When the brief asks for strict conformance (executable BPMN, a UML model a tool will read), draw the lite version and add that a dedicated tool fits better: bpmn.io for BPMN, PlantUML for UML, dbdiagram.io for ER.
 - **Order**: zones first, then shapes, then arrows, so that zones sit behind their contents. Each label follows its shape or arrow.
 
 ### Checklist

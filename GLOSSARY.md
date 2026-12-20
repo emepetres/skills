@@ -39,3 +39,7 @@ _Avoid_: role, element type, node type
 **Excalidraw scene**:
 The Excalidraw data a drawing is made of: its elements, its settings and any embedded files. An editable image carries one.
 _Avoid_: scene, drawing JSON, diagram source
+
+**Maintaining file**:
+A steering file, kept outside the skill it covers, that tells whoever changes that skill what else must change along with it.
+_Avoid_: maintenance notes, upkeep file, changelog

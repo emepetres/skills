@@ -24,7 +24,15 @@ plugins/<plugin>/
     agents/openai.yaml  # optional; only for skills also published as OpenAI skills
 .claude-plugin/
   marketplace.json      # catalog only: one entry per plugin with name, source, description, category
+docs/skills/<skill-name>/
+  README.md             # optional; the skill's front page for people on GitHub
+  MAINTAINING.md        # optional; what else must change when the skill changes
+  examples/             # optional; images the README shows
 ```
+
+A skill's human-facing docs live in `docs/skills/<skill-name>/`, outside its plugin, so they never ship with an install; link them from the root `README.md`. See ADR-0010.
+
+Before changing a skill, read its `MAINTAINING.md` when it exists.
 
 Plugins are grouped by **activation scope**: the skills in a plugin are the ones a Profile or repo wants switched on together, because a plugin is the smallest unit that can be enabled or disabled. See ADR-0008.
 

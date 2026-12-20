@@ -1,0 +1,36 @@
+# Maintaining `excalidraw`
+
+The skill lives in `plugins/diagrams/skills/excalidraw/`; `scripts/` below means its `scripts/`. The examples in `examples/` are the skill's regression set: each one's prompt sits under it in `README.md`, and each image carries its own Excalidraw scene. A change below is done when every example it names has been redone and looked at.
+
+## Pins
+
+| Pin | Lives in |
+| --- | --- |
+| `@excalidraw/cli` (1.4.0) | `SKILL.md`, every `@excalidraw/cli@<version>`; and the `// Font tables: measured from @excalidraw/cli@<version>` header in `scripts/scene.mjs`, which the generator rewrites |
+| `lucide-static` (1.94.0) | `const LUCIDE` in `scripts/scene.mjs` |
+
+## CLI bump
+
+The font tables in `scene.mjs` are measured from the pinned CLI, so they move with it.
+
+1. Change every `@excalidraw/cli@<version>` in `SKILL.md` to the new version.
+2. Run `node scripts/gen-font-metrics.mjs`. It reads the pin from `SKILL.md` and rewrites the `// <font-metrics>` block and the header line in `scene.mjs`. Commit that diff with the pin.
+3. Re-render every example from its own embedded scene, in a temp directory, with the CLI environment `SKILL.md` gives:
+   ```sh
+   node scripts/scene.mjs extract <example> scene.excalidraw
+   npx -y @excalidraw/cli@<new> check scene.excalidraw
+   npx -y @excalidraw/cli@<new> render scene.excalidraw --out out.png --scale 2
+   node scripts/scene.mjs embed out.png scene.excalidraw
+   ```
+   then copy `out.png` over the example.
+4. Compare each new image with the committed one by eye: same layout, no text clipped or overflowing, arrows attached. `check` errors stay at zero. A difference here is a renderer change to understand before the bump lands.
+
+## Lucide bump
+
+Change `LUCIDE`, then regenerate the examples whose nodes carry a Lucide icon from their prompts, as in **Guidance change**. Re-rendering from the embedded scene isn't enough here: each icon's SVG is stored in the scene's `files`, so only a fresh `icon` run fetches it from the new pin.
+
+## Guidance change
+
+After editing `SKILL.md`, `layout.md`, `shapes.md` or a file in `types/`, regenerate the examples the change can reach from their prompts in `README.md`: a type file reaches its own type's example, and `SKILL.md` or `layout.md` reaches all of them. Each run is a fresh session that follows only the skill's files, with no hand touch-ups. Before regenerating the edit example, copy `edit-before.excalidraw.png` over `edit.excalidraw.png`, since its prompt edits that file. Record each example's rounds and remaining issues in the change's ticket or PR, and keep each README prompt and its image in step.
+
+A change to `scripts/scene.mjs` itself reaches the examples whose loop uses that command: `fit` and `icon` reach every create, `extract` and `move` reach the edit pair.

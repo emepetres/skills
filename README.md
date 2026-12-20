@@ -69,7 +69,7 @@ Current installable skills in this repo, by plugin:
 
 **`diagrams`**
 
-- `excalidraw` — draw a diagram as an editable image: a `*.excalidraw.png` (default) or `*.excalidraw.svg` that renders anywhere and reopens editable in excalidraw.com and the VS Code Excalidraw extension. Needs Node.js 22.2+ and an installed Chrome, Edge, Chromium or Firefox. Invoke it by name with what to draw and where to put it.
+- [`excalidraw`](docs/skills/excalidraw/README.md) — draw a diagram as an editable image: a `*.excalidraw.png` (default) or `*.excalidraw.svg` that renders anywhere and reopens editable in excalidraw.com and the VS Code Excalidraw extension. Needs Node.js 22.2+ and an installed Chrome, Edge, Chromium or Firefox. Invoke it by name with what to draw and where to put it.
 
 ## Setting up a new machine
 

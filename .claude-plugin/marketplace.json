@@ -16,7 +16,7 @@
     {
       "name": "writing",
       "source": "./plugins/writing",
-      "description": "Faithful translation of documents and technical content, polishing email drafts into clear professional messages, and drawing diagrams as editable images that reopen in Excalidraw.",
+      "description": "Faithful translation of documents and technical content, polishing email drafts into clear professional messages, and drawing diagrams, charts and pen illustrations as editable images that reopen in Excalidraw.",
       "category": "productivity",
       "homepage": "https://github.com/emepetres/skills"
     },

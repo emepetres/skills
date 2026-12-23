@@ -1,8 +1,8 @@
 # draw
 
-Draws and edits schematic diagrams and simple charts as **editable images**: a `*.excalidraw.png` or `*.excalidraw.svg` that renders as an ordinary image in GitHub, VS Code's Markdown preview and HTML, and carries its Excalidraw scene, so excalidraw.com and the VS Code Excalidraw extension reopen it editable. One file is the whole diagram: there is no `.excalidraw` source to keep in sync with an export.
+Draws and edits schematic diagrams, simple charts and pen illustrations as **editable images**: a `*.excalidraw.png` or `*.excalidraw.svg` that renders as an ordinary image in GitHub, VS Code's Markdown preview and HTML, and carries its Excalidraw scene, so excalidraw.com and the VS Code Excalidraw extension reopen it editable. One file is the whole drawing: there is no `.excalidraw` source to keep in sync with an export.
 
-It covers flowcharts, dependency and architecture diagrams, sequence, class, ER, swimlane (BPMN-lite), mind map, DFD and C4 diagrams; bar, line, function, scatter and pie charts, and others built from the same parts; and edits any Excalidraw drawing, whoever made it.
+It covers flowcharts, dependency and architecture diagrams, sequence, class, ER, swimlane (BPMN-lite), mind map, DFD and C4 diagrams; bar, line, function, scatter and pie charts, and others built from the same parts; line illustrations with hatched shading, from a description, a reference image or both; and edits any Excalidraw drawing, whoever made it.
 
 Part of the `writing` plugin.
 
@@ -31,6 +31,7 @@ Invoke it with what to draw and where to put it:
 - **Format**: PNG by default, at 2× scale on an opaque background. A name ending in `.excalidraw.svg` gives SVG. An edit keeps the file's name and format.
 - Ask for a **highlight**, a **legend**, an icon on a node (any [Lucide](https://lucide.dev) name, an `.svg` path, a pinned `cdn.jsdelivr.net` URL, or `none`), or a cylinder, person, parallelogram, hexagon or document shape when you need one.
 - **Charts**: give the numbers in the request or point at a data file; a function goes as its expression and range. The skill asks for missing data rather than inventing it. Values are stored in the drawing, so "set Q3 to 150" later redraws the bars and axes to match.
+- **Illustrations**: ask for an illustration, or a line, freehand or pen drawing, of an object, a simple scene or a visual metaphor. Describe it, point at a reference image (a path or a URL; a file gives a closer result than an image pasted into the chat), or both: your description wins where they disagree. It is black ink on white, with one accent colour when you ask for it. A diagram asked for "as a sketch" is still a diagram.
 - Above about 30 nodes, the skill offers to split the diagram into an overview plus detail diagrams. You choose.
 
 The drawing work runs in a subagent, so it stays out of your conversation. It writes the Excalidraw scene, lints it with `@excalidraw/cli check`, renders it and looks at the render, for up to 3 rounds, then hands over the image with any issues it couldn't fix, named by element id.
@@ -183,6 +184,42 @@ Each image below was drawn by the skill from the prompt under it, with no hand t
 /writing:draw a pie chart of our March cloud bill into docs/skills/draw/examples/chart-pie, titled "Cloud bill, March", in dollars: Compute 4200, Database 2600, Storage 1800, Networking 900, Monitoring 250.
 ```
 
+### Illustration
+
+![Pen illustration of a coffee mug on two books](examples/illustration.excalidraw.png)
+
+```text
+/writing:draw a pen illustration of a steaming coffee mug on a stack of two books into docs/skills/draw/examples/illustration, light from the left.
+```
+
+### Visual metaphor
+
+![Line drawing of a half-built bridge between two cliffs](examples/illustration-metaphor.excalidraw.png)
+
+```text
+/writing:draw a freehand line drawing for a post about legacy migrations into docs/skills/draw/examples/illustration-metaphor: a half-built bridge between two cliffs, the old side a worn stone arch, the new side a clean steel deck, with a gap in the middle. A touch of colour on the steel deck.
+```
+
+### Illustration from a reference image
+
+The reference is [this photo of the Hacienda Orán](https://www.hola.com/horizon/original_aspect_ratio/8b7e97d3a644-hacienda-oran-sevilla-a.jpg), linked rather than copied here because it isn't ours.
+
+![Pen sketch of an Andalusian hacienda](examples/illustration-reference.excalidraw.png)
+
+```text
+/writing:draw a pen sketch of this Andalusian hacienda into docs/skills/draw/examples/illustration-reference, from the photo at https://www.hola.com/horizon/original_aspect_ratio/8b7e97d3a644-hacienda-oran-sevilla-a.jpg. Keep the tower, the gate with its arch and the two wings; leave out the palm leaves in the foreground.
+```
+
+### Editing an illustration
+
+Before: the mug above. After: the skill redrew the shades and shadows for the new light, and left the shapes alone.
+
+![The same mug, lit from the right](examples/illustration-edit.excalidraw.png)
+
+```text
+/writing:draw in docs/skills/draw/examples/illustration-edit.excalidraw.png, move the light to the right.
+```
+
 ### Editing a chart
 
 Before: the grouped bar chart above.
@@ -217,7 +254,8 @@ After: the skill added the worker and its two arrows in the sketch's own style. 
 - Raw Excalidraw JSON with readable ids, and edits that patch by id instead of laying the drawing out again.
 - `check` plus a visual review loop of up to 3 rounds.
 - Exact text measurement, so the VS Code extension doesn't clip labels.
-- Layout guidance, plus per-type guidance for sequence, class, ER, swimlane, mind map, DFD, C4 and charts.
+- Layout guidance, plus per-type guidance for sequence, class, ER, swimlane, mind map, DFD, C4, charts and illustrations.
+- Pen strokes and hatching laid by a script from a plan stored in the drawing, so "darken that shadow" redraws one shade.
 - A default style with a meaning per diagram role, which a project can override.
 - Edits any Excalidraw drawing, whoever made it.
 - Stops instead of degrading when Node or a browser is missing.
@@ -232,6 +270,7 @@ After: the skill added the worker and its two arrows in the sketch's own style. 
   - within an edit, moving a locked element you didn't name, moving an element out of its frame, or moving one end of a bound elbow arrow. It carries out the rest of the edit and says what it left alone.
 - **It warns** about sticky notes, which the VS Code extension drops, and about elements newer than its renderer.
 - **Charts are sketches.** The geometry is exact, but the look is hand-drawn. For publication-quality plots, log scales, thousands of points or interactivity, use Vega-Lite or matplotlib.
+- **Illustrations are simple.** Objects, simple scenes and metaphors work; portraits, realistic anatomy and crowded scenes don't, and the skill offers a simpler version. People are schematic, never a likeness. Redrawing a shade drops the hand retouches made to its strokes, and the skill says so.
 - **Notation is "lite".** What Excalidraw can't draw (BPMN task icons, italics, dash-dot lines) is simplified and the skill says so. For executable BPMN or a model a tool will read, use a dedicated tool.
 
 ## Maintaining

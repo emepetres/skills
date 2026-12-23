@@ -8,7 +8,7 @@ The promise is exact geometry with a sketch look: every mark sits where its valu
 
 The data travels with the drawing, so a later edit reads it instead of measuring pixels. These keys are a contract: write them exactly.
 
-- `plot`'s `customData`: `{"chart": "<bar | hbar | line | points | pie | …>", "x": <scale>, "y": <scale>}`. A value scale is `{"min": …, "max": …, "step": …}`; custom ticks replace `step` with `"ticks": [{"value": 1.5708, "label": "π/2"}, …]`. A category scale is `{"categories": ["Q1", "Q2", …]}`. A pie has neither scale and keeps `"total"` instead. A unit the brief gives (`"$"`, `"k€"`, `"hours"`) goes in `"unit"`, so a later edit can show amounts.
+- `plot`'s `customData`: `{"chart": "<bar | hbar | line | points | pie | …>", "x": <scale>, "y": <scale>}`. A value scale is `{"min": …, "max": …, "step": …}`; custom ticks replace `step` with `"ticks": [{"value": 1.5708, "label": "π/2"}, …]`. A category scale is `{"categories": ["Q1", "Q2", …]}`. A pie has neither scale and keeps `"total"` instead. A unit the brief gives (`"$"`, `"k€"`, `"hours"`) goes in `"unit"`, inside the value scale it measures (`"y": {"min": 0, "max": 200, "step": 50, "unit": "k€"}`) and beside `"total"` in a pie, so a later edit can show amounts.
 - Each mark's `customData`: `{"value": …, "category": …, "series": …}` for a bar or slice, `{"x": …, "y": …, "series": …}` for a point, and `{"series": …, "expression": "sin(x)", "domain": [0, 6.2832]}` or `{"series": …, "data": [[x, y], …]}` for a line. `series` goes in only when the chart has several.
 
 ## Ids
@@ -76,7 +76,8 @@ Read the data from `plot`'s and the marks' `customData`, apply the change to it,
 
 - **Same scale** (same range, ticks and categories): patch only the marks whose data changed, and their labels.
 - **Scale moved**, a category added or removed, or any pie value changed: recompute every mark, label, tick, grid line and leader of the chart, keeping each surviving id and its element's place in the order; delete ticks and grid lines the new scale no longer has, and add the new ones after their siblings of the same kind. A script may do the recompute, as long as it rewrites only those elements' lines, by id, and the texts are fitted again after it. This is the chart's exception to the **Edit loop**'s patch rule.
-- **No `customData`** (a hand-made chart): read the values from the value labels, else from the geometry against the tick labels; write `customData` as you redraw, and return that the data was inferred. A unit the drawing shows (an axis title like `k€`) goes into `"unit"` too, whenever it is missing.
+- **No `customData`** (a hand-made chart): read the values from the value labels, else from the geometry against the tick labels; write `customData` as you redraw, and return that the data was inferred.
+- **Unit**: when `"unit"` is missing and the drawing shows one (an axis title like `k€`), write it where **Data in the scene** puts it; when a chart with scales keeps it beside them, move it into the scale it measures.
 
 ## Verify
 

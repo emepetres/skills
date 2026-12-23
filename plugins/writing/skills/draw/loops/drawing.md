@@ -1,6 +1,6 @@
 # Drawing loop
 
-Run by the subagent on one brief. `${CLAUDE_SKILL_DIR}` in this skill's files stands for the skill directory: the one holding `SKILL.md`, one level above this file. Every file these files name is given by its path from there.
+Run by the subagent on one brief. `${CLAUDE_SKILL_DIR}` in this skill's files stands for the skill directory: the one that holds `SKILL.md` and this `loops/` folder. Every file these files name is given by its path from there.
 
 ## What to read
 

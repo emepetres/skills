@@ -73,7 +73,7 @@ Render `look.png` with `--scale 2`, since small defects hide at 1×, and judge i
 6. Contour, inner edge and hatching are three clearly different weights.
 7. The composition is balanced, with one focus and no stray marks.
 
-Return the parts by object in place of element ids, and the things you added that the brief didn't name. The **Notation** line doesn't apply.
+Return the parts touched, added and removed, by object, in place of element ids, and the things you added that the brief didn't name. The **Notation** line doesn't apply.
 
 ## Editing
 

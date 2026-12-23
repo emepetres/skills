@@ -16,7 +16,7 @@ All multiples of 20, so every coordinate stays on the grid.
 
 - **Box** 180×80. **Diamond** 180×120, set 20 px higher than the boxes in its row so the centres line up.
 - **Text**: plan each shape's width as **Labels** in `rules/scene.md` says. A shape that grows, grows about its centre, and the column spacing grows with it so the gaps below still hold.
-- **Gaps**: where the arrow across the gap carries a label, the room **Arrow labels** in `rules/scene.md` asks for, and 80 px at least; 60 px or more otherwise. Between shapes in neighbouring zones, add both zones' padding and 40 px between the borders.
+- **Gaps**: where the arrow across the gap carries a label, the room **Arrow labels** in `rules/scene.md` asks for, and 100 px at least; 60 px or more otherwise. Between shapes in neighbouring zones, add both zones' padding and 40 px between the borders.
 
 ## Patterns
 

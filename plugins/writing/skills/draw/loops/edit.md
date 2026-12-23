@@ -12,7 +12,7 @@ Run by the subagent on a brief that asks for a **Change**. It is a retouch: ever
 8. **Write back** to the target, in its own format:
    - PNG and SVG: as in the **Drawing loop**'s **Write the target**. An SVG write migrates the scene's bindings to the current format through the CLI's `restore`; ids and `files` are kept.
    - `.excalidraw`: copy `scene.excalidraw` over the target.
-9. **Return** the target path, the ids touched and added, each remaining issue with its ids, the issues from step 2, and every refusal and warning. Delete the temp directory.
+9. **Return** the target path, the ids touched, added and removed (naming the arrows that went with a removed node), each remaining issue with its ids, the issues from step 2, and every refusal and warning. Delete the temp directory.
 
 ## Editing rules
 
@@ -21,6 +21,7 @@ Run by the subagent on a brief that asks for a **Change**. It is a retouch: ever
 - **New elements** are in minimal form with semantic ids. Ids already in the drawing stay as they are, readable or not, and so do their bindings, legacy `focus`/`gap` and hybrid ones included: only the arrows you write and the ends `move` re-anchors take the orbit form.
 - **Style** is the drawing's own, and the whole drawing is restyled only when the request asks for it. On new elements, copy the style keys (`fontFamily`, `fontSize`, `roughness`, `strokeWidth`, colours, `roundness`) from an existing element of the same diagram role, else the nearest one. New arrows keep `roundness: null`, as **Arrows** in `rules/scene.md` says, whatever the drawing's arrows carry.
 - **Rename**: set the label's `text` and `originalText`, then fit it. On a hand-made drawing the label is often free text over the shape or in its group. **Recolour**: change `backgroundColor` or `strokeColor` only.
+- **Remove** a node by deleting its line and those of everything that belongs to it: its label, its icon (with the icon's entry in `files`, unless another image uses it), the other members of its composition, and every arrow bound to it, or drawn to its edge with no binding, with that arrow's label. Removing an arrow takes its label too; removing a zone leaves its contents. Then take the deleted ids out of the `boundElements` (or `boundElementIds`) of the elements that stay. The neighbours stay unconnected and everything else where it was, unless the brief says otherwise: the space left empty is an exception to **No empty cells** in `rules/layout.md`, and you mention it on return, with any node left without arrows.
 - **New arrows** bind to existing shapes as in **Arrows** in `rules/scene.md`: append `{"type": "arrow", "id": <arrow>}` to each shape's `boundElements`. A shape from an old drawing that still carries `boundElementIds` takes the arrow's id there instead: the editors read that list and ignore `boundElements` while it exists.
 - **Icons**: add, swap or drop one (`none`) with `icon` as in **Icons** in `rules/scene.md`, then fit the node's label.
 

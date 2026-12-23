@@ -1,6 +1,6 @@
 # Mind maps
 
-Recipes for a brief whose **Type** is `mindmap`. They replace `layout.md`'s flow columns: the map is a two-sided horizontal tree around its root.
+Recipes for a brief whose **Type** is `mindmap`. They replace `rules/layout.md`'s flow columns: the map is a two-sided horizontal tree around its root.
 
 ## Topics
 
@@ -20,7 +20,7 @@ Each parent–child connection is a curved arrow `<parent>-to-<child>` on the `l
 
 - `roundness: {"type": 2}`, `startArrowhead: null`, `endArrowhead: null`.
 - Three points: `[[0, 0], [dx / 2, 0.8 * dy], [dx, dy]]`, where `(dx, dy)` runs from the start to the end point, so the curve leaves the parent sloping and meets the child nearly level.
-- Bound at both ends, as **Arrows** in `SKILL.md` says: on the right side from the parent's `[1, 0.5]` to the child's `[0, 0.5]`, on the left side from the parent's `[0, 0.5]` to the child's `[1, 0.5]`.
+- Bound at both ends, as **Arrows** in `rules/scene.md` says: on the right side from the parent's `[1, 0.5]` to the child's `[0, 0.5]`, on the left side from the parent's `[0, 0.5]` to the child's `[1, 0.5]`.
 
 ## Editing
 

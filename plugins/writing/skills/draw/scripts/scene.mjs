@@ -19,6 +19,11 @@
 //                                    a word wider than its box is reported on stdout.
 //   icon <scene> <node> <source>     Puts an icon in the top-left corner of a rectangle node, in place. <source> is
 //                                    a Lucide name, an .svg path, a pinned https://cdn.jsdelivr.net URL, or none.
+//   ink <scene> <plan>               Draws an illustration's plan, {ink?, parts: [...]} in paint order (a part: see ink.mjs),
+//                                    creating <scene> if needed. A part already drawn as the plan has it is left alone;
+//                                    a changed one is redrawn, a new one goes in after the part before it, and
+//                                    {id, remove: true} deletes one, if it is there. Parts the plan leaves out stay, and are named.
+//   plan <scene> <plan>              Writes the plan <scene> was drawn from, to edit and hand back to ink.
 //
 // Font tables: measured from @excalidraw/cli@1.4.0 by gen-font-metrics.mjs, at the end of this file.
 //
@@ -31,9 +36,10 @@
 // {version: "1", encoding: "bstring", compressed: true, encoded: <deflated UTF-8 as a Latin-1 byte string>}.
 // tEXt is Latin-1, so the encoded form is the one that keeps non-ASCII labels intact.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import * as zlib from "node:zlib"; // a namespace import, so Node without zlib.crc32 still reaches the version check
+import { partElements, PlanError } from "./ink.mjs";
 
 const USAGE = [
   "usage: scene.mjs embed <png> <scene>",
@@ -41,6 +47,8 @@ const USAGE = [
   "       scene.mjs move <scene> <ids> <dx> <dy>",
   "       scene.mjs fit <scene> <ids...>",
   "       scene.mjs icon <scene> <node> <lucide-name|svg-path|jsdelivr-url|none>",
+  "       scene.mjs ink <scene> <plan>",
+  "       scene.mjs plan <scene> <plan>",
 ].join("\n");
 const KEY = "application/vnd.excalidraw+json";
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -412,7 +420,7 @@ function labelAnchor(arrow) {
   return [arrow.x + px, arrow.y + py];
 }
 
-// The gap SKILL.md's Arrows gives an orbit binding: 5 px plus half the arrow's stroke.
+// The gap rules/scene.md's Arrows gives an orbit binding: 5 px plus half the arrow's stroke.
 const orbitGap = (arrow) => 5 + (arrow.strokeWidth ?? 2) / 2;
 
 // The attachment point on a shape's box, pushed `gap` px outward: across the edge it lies on, else away from the centre.
@@ -480,7 +488,7 @@ function fit(scenePath, ...ids) {
 
     let lines = (text.originalText ?? text.text).split("\n");
     if (container) {
-      // A node with an icon keeps its centred label clear of the icon's slot on both sides (28 px; SKILL.md's Labels plans with it).
+      // A node with an icon keeps its centred label clear of the icon's slot on both sides (28 px; rules/scene.md's Labels plans with it).
       const iconMargin = elements.has(`${container.id}-icon`) ? ICON.inset + ICON.slot : 0;
       const room = iconMargin ? Math.min(boundTextMaxWidth(container, text), container.width - 2 * iconMargin) : boundTextMaxWidth(container, text);
       lines = lines.flatMap((line) => wrap(line, room, measure, (word, width) =>
@@ -573,6 +581,121 @@ function place(text, width, height, container) {
   text.height = height;
 }
 
+// ink and plan: a part's strokes are the elements <part>:0, <part>:1…, and the first carries the part itself in
+// customData.ink, with `at`, where that element was drawn: how far it has moved since is the part's shift.
+const PAPER = "#ffffff";
+const HEAVY = 1500; // strokes; past this the editors drag
+
+function ink(scenePath, planPath) {
+  const scene = existsSync(scenePath)
+    ? parseScene(readFileSync(scenePath, "utf8"), scenePath)
+    : { type: "excalidraw", version: 2, elements: [], appState: { viewBackgroundColor: PAPER, exportBackground: true }, files: {} };
+  let input;
+  try {
+    input = JSON.parse(readFileSync(planPath, "utf8"));
+  } catch (error) {
+    throw error instanceof SyntaxError ? new Refusal(`${planPath} is not valid JSON: ${error.message}`) : error;
+  }
+  if (!Array.isArray(input?.parts)) throw new Refusal(`${planPath} is not a plan: it has no parts array`);
+  const twice = input.parts.map((part) => part?.id).filter((id, i, all) => all.indexOf(id) !== i);
+  if (twice.length) throw new Refusal(`${planPath} has more than one part with id ${twice.join(", ")}`);
+
+  const paper = scene.appState?.viewBackgroundColor ?? PAPER;
+  const drawn = drawnParts(scene);
+  const inPlan = new Set(input.parts.map((part) => part?.id));
+  const counts = { drawn: 0, redrawn: 0, removed: 0, unchanged: 0 };
+  const bad = [];
+  let previous = null; // the last element of the part before, in paint order
+  for (const raw of input.parts) {
+    const old = drawn.get(raw?.id);
+    if (raw?.remove) {
+      if (!old) continue;
+      warnRetouched(old, paper);
+      scene.elements = scene.elements.filter((element) => !old.elements.includes(element));
+      counts.removed++;
+      continue;
+    }
+    const part = input.ink && !raw?.color ? { ...raw, color: input.ink } : raw;
+    let elements = old?.elements;
+    if (old?.part && canonical(old.part) === canonical(part)) counts.unchanged++;
+    else {
+      try {
+        elements = partElements(part, paper);
+      } catch (error) {
+        if (!(error instanceof PlanError)) throw error;
+        bad.push(error.message);
+        continue;
+      }
+      elements[0].customData = { ink: { ...part, at: [elements[0].x, elements[0].y] } };
+      if (old) warnRetouched(old, paper);
+      counts[old ? "redrawn" : "drawn"]++;
+    }
+    let index = old ? scene.elements.indexOf(old.elements[0]) : -1;
+    scene.elements = scene.elements.filter((element) => !old?.elements.includes(element));
+    const after = previous ? scene.elements.indexOf(previous) + 1 : 0;
+    if (index < after) index = previous ? after : scene.elements.findIndex((element) => inPlan.has(partOf(element)));
+    scene.elements.splice(index < 0 ? scene.elements.length : index, 0, ...elements);
+    previous = elements.at(-1);
+  }
+  if (bad.length) throw new Refusal(`the plan has parts that can't be drawn, scene unchanged:\n  ${bad.join("\n  ")}`);
+  writeFileSync(scenePath, serialize(scene));
+  const strokes = scene.elements.filter((element) => element.type === "freedraw").length;
+  if (strokes > HEAVY) {
+    const heaviest = [...drawnParts(scene).values()].sort((a, b) => b.elements.length - a.elements.length).slice(0, 8);
+    warn(`${strokes} strokes: the editors slow down past ${HEAVY}. Heaviest parts: ${heaviest.map(({ id, elements }) => `${id} ${elements.length}`).join(", ")}`);
+  }
+  console.log(`${Object.entries(counts).map(([what, count]) => `${count} ${what}`).join(", ")}; ${strokes} strokes in the scene`);
+  const left = [...drawnParts(scene).keys()].filter((id) => !inPlan.has(id));
+  if (left.length) console.log(`not in the plan, left in the drawing: ${left.join(", ")}`);
+}
+
+function plan(scenePath, planPath) {
+  const parts = drawnParts(parseScene(readFileSync(scenePath, "utf8"), scenePath));
+  if (!parts.size) throw new Refusal(`${scenePath} has no parts drawn by ink: patch its elements by id instead`);
+  const known = [...parts.values()].filter(({ id, part }) => part || warn(`part ${id} lost its plan with its first stroke: give it whole, under the same id, to redraw it`));
+  writeFileSync(planPath, `{"parts": [\n${known.map(({ part }) => `  ${JSON.stringify(part)}`).join(",\n")}\n]}\n`);
+  console.log(`${known.length} parts: ${known.map(({ id }) => id).join(", ")}`);
+}
+
+const partOf = (element) => element.id.match(/^([^\s,:]+):\d+$/)?.[1];
+
+function drawnParts(scene) {
+  const parts = new Map();
+  for (const element of scene.elements) {
+    const id = element.isDeleted ? undefined : partOf(element);
+    if (!id) continue;
+    if (!parts.has(id)) parts.set(id, { id, elements: [], part: null });
+    const entry = parts.get(id);
+    entry.elements.push(element);
+    const stored = element.customData?.ink;
+    if (!stored) continue;
+    const { at, ...part } = stored;
+    const [dx, dy] = part.shift ?? [0, 0];
+    const shift = [round(dx + element.x - at[0]), round(dy + element.y - at[1])];
+    delete part.shift;
+    entry.part = shift[0] || shift[1] ? { ...part, shift } : part;
+  }
+  return parts;
+}
+
+// Strokes added to, taken from or changed in a part by hand, found by drawing it again.
+function warnRetouched({ id, elements, part }, paper) {
+  if (!part) return;
+  const near = (a, b) => Math.abs(a - b) < 0.5;
+  const byId = new Map(elements.map((element) => [element.id, element]));
+  const fresh = partElements(part, paper);
+  const same = fresh.length === elements.length && fresh.every((element) => {
+    const now = byId.get(element.id);
+    return now && ["x", "y", "width", "height"].every((key) => near(now[key], element[key])) && !now.angle &&
+      now.points.length === element.points.length && now.strokeColor === element.strokeColor && near(now.strokeWidth * 10, element.strokeWidth * 10);
+  });
+  if (!same) warn(`part ${id} had been retouched by hand, and those retouches are gone`);
+}
+
+// Key order aside, two parts that read the same draw the same.
+const canonical = (value) => JSON.stringify(value, (_, inner) =>
+  inner && typeof inner === "object" && !Array.isArray(inner) ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : 1))) : inner);
+
 function fail(message) {
   console.error(`scene.mjs: ${message}`);
   process.exit(1);
@@ -589,6 +712,8 @@ const COMMANDS = {
   move: [move, 4],
   fit: [fit, 2, Infinity],
   icon: [icon, 3],
+  ink: [ink, 2],
+  plan: [plan, 2],
 };
 
 const [command, ...args] = process.argv.slice(2);
@@ -597,7 +722,7 @@ if (!run || args.length < arity || args.length > maxArity) fail(USAGE);
 try {
   await run(...args);
 } catch (error) {
-  fail(error instanceof Refusal || error.code ? error.message : error.stack);
+  fail(error instanceof Refusal || error instanceof PlanError || error.code ? error.message : error.stack);
 }
 
 // <font-metrics> Generated by gen-font-metrics.mjs; rerun it instead of editing by hand.

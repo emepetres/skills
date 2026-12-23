@@ -40,6 +40,14 @@ _Avoid_: role, element type, node type
 A drawing whose geometry encodes numeric values, such as the length of a bar, the angle of a pie slice or the position of a point. A diagram shows concepts and their relations instead.
 _Avoid_: graph, plot, data diagram
 
+**Illustration**:
+A drawing that depicts an object, a simple scene or a visual metaphor in line and hatching. Neither its geometry nor its connections encode information, unlike a chart's or a diagram's.
+_Avoid_: sketch, picture, artwork
+
+**Drawing type**:
+What kind of drawing a request calls for: one of the diagram kinds (a flowchart, a sequence diagram, a class diagram…), a chart or an illustration.
+_Avoid_: diagram type
+
 **Excalidraw scene**:
 The Excalidraw data a drawing is made of: its elements, its settings and any embedded files. An editable image carries one.
 _Avoid_: scene, drawing JSON, diagram source

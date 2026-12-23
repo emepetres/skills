@@ -1,6 +1,6 @@
 # Layout
 
-Placement for the **Drawing loop** in `SKILL.md`. Plan the whole grid before writing the first element.
+Placement for the **Drawing loop**. Plan the whole grid before writing the first element.
 
 ## Procedure
 
@@ -15,8 +15,8 @@ Placement for the **Drawing loop** in `SKILL.md`. Plan the whole grid before wri
 All multiples of 20, so every coordinate stays on the grid.
 
 - **Box** 180×80. **Diamond** 180×120, set 20 px higher than the boxes in its row so the centres line up.
-- **Text**: plan each shape's width as **Labels** in `SKILL.md` says. A shape that grows, grows about its centre, and the column spacing grows with it so the gaps below still hold.
-- **Gaps**: where the arrow across the gap carries a label, the room **Arrow labels** in `SKILL.md` asks for, and 80 px at least; 60 px or more otherwise. Between shapes in neighbouring zones, add both zones' padding and 40 px between the borders.
+- **Text**: plan each shape's width as **Labels** in `scene-rules.md` says. A shape that grows, grows about its centre, and the column spacing grows with it so the gaps below still hold.
+- **Gaps**: where the arrow across the gap carries a label, the room **Arrow labels** in `scene-rules.md` asks for, and 80 px at least; 60 px or more otherwise. Between shapes in neighbouring zones, add both zones' padding and 40 px between the borders.
 
 ## Patterns
 
@@ -34,10 +34,10 @@ All multiples of 20, so every coordinate stays on the grid.
 The renderer centres an arrow's label on the midpoint of its path and ignores the label's own `x/y`. With an even number of points that is the middle of the middle segment; with an odd number it is the middle point, so a 3-point elbow puts the label on its corner.
 
 - A labelled arrow has 2 or 4 points. One with a single bend takes a fourth point halfway along the leg that should carry the label, so that half is the middle segment.
-- Route it so that its midpoint falls in free space, clear of every zone and lane border, with the room **Arrow labels** in `SKILL.md` asks for.
-- Write that midpoint into the label's `x/y`, as **Arrow labels** in `SKILL.md` describes. `check` reads the stored `x/y`, so this keeps it in step with the render.
+- Route it so that its midpoint falls in free space, clear of every zone and lane border, with the room **Arrow labels** in `scene-rules.md` asks for.
+- Write that midpoint into the label's `x/y`, as **Arrow labels** in `scene-rules.md` describes. `check` reads the stored `x/y`, so this keeps it in step with the render.
 - A long return arrow that leaves a decision carries no label: the decision's other outgoing arrows are labelled, so the return reads as the remaining branch. Every other arrow keeps the label its type file gives it.
 
 ## Arrows
 
-Polylines only, straight or elbowed, as **Arrows** in `SKILL.md` describes; a mind map's branches are the one exception (`types/mindmap.md`). The midpoint rule and the corridors both depend on it.
+Polylines only, straight or elbowed, as **Arrows** in `scene-rules.md` describes; a mind map's branches are the one exception (`types/mindmap.md`). The midpoint rule and the corridors both depend on it.

@@ -1,11 +1,11 @@
 # Swimlane and BPMN-lite diagrams
 
-Recipes for a brief whose **Type** is `swimlane`: a process split by who does each step, in a BPMN-lite notation. Every value below is exact: `check` accepts a misspelt arrowhead or style and draws something else. Anything BPMN draws that this file doesn't (task-type and trigger icons, event subprocesses) is drawn lite, as **Notation** in `SKILL.md` says.
+Recipes for a brief whose **Type** is `swimlane`: a process split by who does each step, in a BPMN-lite notation. Every value below is exact: `check` accepts a misspelt arrowhead or style and draws something else. Anything BPMN draws that this file doesn't (task-type and trigger icons, event subprocesses) is drawn lite, as **Notation** in `scene-rules.md` says.
 
 ## Pool and lanes
 
 - **Lanes** are horizontal bands stacked top to bottom with no gap, one per participant (a role, team or system), in the order the flow first reaches them. Each lane is a rectangle `<lane>` on the `zone` role, `roundness: null`, every lane the same width. Inside a pool, lanes and headers take the nested zone fill.
-- **Lane header**: the lane's first 120 px are a rectangle `<lane>-header` with the `zone` look, the lane's full height, holding the lane's name as its bound label `<lane>-header-label`, centred and horizontal. It replaces the zone title of **Zones** in `SKILL.md`.
+- **Lane header**: the lane's first 120 px are a rectangle `<lane>-header` with the `zone` look, the lane's full height, holding the lane's name as its bound label `<lane>-header-label`, centred and horizontal. It replaces the zone title of **Zones** in `scene-rules.md`.
 - **Height**: 200 px per lane, one row of steps centred in it. A lane holding two parallel rows is 340 px, its row centres 140 px apart.
 - **Pool**: when the brief names the organisation or process the lanes belong to, or has two or more pools, the lanes sit inside a pool rectangle `<pool>` on the `zone` role, with its own 120 px header `<pool>-header` on its left and the lanes starting right of it. A single unnamed pool is just its lanes.
 - **Pools** stack top to bottom 120 px apart, the same width, so message flows between them run vertically through that gap.
@@ -37,6 +37,6 @@ Recipes for a brief whose **Type** is `swimlane`: a process split by who does ea
 | Sequence flow, within a pool | `arrow` | `"solid"` | `null` | `"triangle"` |
 | Message flow, between pools | `arrow-secondary` | `"dashed"` | `"circle_outline"` | `"triangle_outline"` |
 
-- Both bind at both ends, as **Arrows** in `SKILL.md` says. A sequence flow from a task or event that changes lane leaves its source's right edge and enters its target's left edge, with its vertical segment in the free space between the columns, so it crosses the lane border there. Name every lane crossing in the planned route, since its label must sit clear of the border (see **Labels** in `layout.md`).
+- Both bind at both ends, as **Arrows** in `scene-rules.md` says. A sequence flow from a task or event that changes lane leaves its source's right edge and enters its target's left edge, with its vertical segment in the free space between the columns, so it crosses the lane border there. Name every lane crossing in the planned route, since its label must sit clear of the border (see **Labels** in `layout.md`).
 - A message flow leaves the bottom or top edge of a task in one pool and enters the facing edge of a task or the pool header in the other, straight down or up when both sit in one column.
 - A gateway's branches leave from its right, top and bottom corners (`fixedPoint` `[1, 0.5]`, `[0.5, 0]`, `[0.5, 1]`); a branch to another lane or row leaves by the top or bottom corner and runs vertically in the gateway's own column, then turns toward its target. The branches meet again at a gateway of the same kind.

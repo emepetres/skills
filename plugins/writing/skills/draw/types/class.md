@@ -9,17 +9,17 @@ A class is a composition (see **Composition** in `layout.md`) of up to three sta
 - **Name** compartment `<c>`, with the class name as its bound label `<c>-label`, centred. A stereotype (`«interface»`, `«abstract»`, `«enumeration»`) is the label's first line.
 - **Attributes** compartment `<c>-attrs`, directly below, and **operations** compartment `<c>-ops` below that, each holding one free text (`<c>-attrs-text`, `<c>-ops-text`) with one member per line (`- name: String`, `+ total(): Money`). Free text means no `containerId`: `textAlign: "left"`, `verticalAlign: "top"`, its `x` 12 px in from the compartment's left edge and its `y` 10 px below its top. Bound text can't sit left-aligned there without a `tight_text` warning.
 - Leave out an empty attributes or operations compartment.
-- **Sizes**: the name compartment is 60 px high for one line and 80 for two. Each other compartment is 25 px per member plus 20, rounded up to the 20 px grid. All three share one width: the longest line, planned as **Labels** in `SKILL.md` says, plus 24, rounded up to 20 px steps, and 180 at least.
+- **Sizes**: the name compartment is 60 px high for one line and 80 for two. Each other compartment is 25 px per member plus 20, rounded up to the 20 px grid. All three share one width: the longest line, planned as **Labels** in `scene-rules.md` says, plus 24, rounded up to 20 px steps, and 180 at least.
 
 Every class holds the same compartments in the same order, so `move` on any member carries the whole class.
 
 ## Layout
 
-Top down: parents and interfaces in the row above the classes that extend or realise them, the parent centred over its children. Associations and the whole-part links run sideways within a row where the model allows. Rows sit 120 px or more apart, columns 120 px or more, and wider where a multiplicity label sits on the arrow between them, so the label gets the room **Arrow labels** in `SKILL.md` asks for.
+Top down: parents and interfaces in the row above the classes that extend or realise them, the parent centred over its children. Associations and the whole-part links run sideways within a row where the model allows. Rows sit 120 px or more apart, columns 120 px or more, and wider where a multiplicity label sits on the arrow between them, so the label gets the room **Arrow labels** in `scene-rules.md` asks for.
 
 ## Relationships
 
-Each is one `arrow` bound at both ends, as **Arrows** in `SKILL.md` says, to the compartment whose edge it touches: the bottom of a parent's last compartment, the top of a child's name compartment, a side of whichever compartment faces the other class.
+Each is one `arrow` bound at both ends, as **Arrows** in `scene-rules.md` says, to the compartment whose edge it touches: the bottom of a parent's last compartment, the top of a child's name compartment, a side of whichever compartment faces the other class.
 
 | Relationship | From → to | Diagram role | `strokeStyle` | `startArrowhead` | `endArrowhead` |
 | --- | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Each is one `arrow` bound at both ends, as **Arrows** in `SKILL.md` says, to the
 
 Association is an `arrow` with no heads, not a `link`: dotted means dependency in UML.
 
-**Multiplicities and role names** go in the arrow's midpoint label, written as **Arrow labels** in `SKILL.md`, in page order whichever way the arrow runs: the left (or upper) class's multiplicity, ` — `, the right (or lower) class's, then the role name when the request gives one (`1 — 0..* items`). When the request gives one end's multiplicity only, name that end's class with it: `0..* Book`. One label keeps them with the arrow through `move` and `check`.
+**Multiplicities and role names** go in the arrow's midpoint label, written as **Arrow labels** in `scene-rules.md`, in page order whichever way the arrow runs: the left (or upper) class's multiplicity, ` — `, the right (or lower) class's, then the role name when the request gives one (`1 — 0..* items`). When the request gives one end's multiplicity only, name that end's class with it: `0..* Book`. One label keeps them with the arrow through `move` and `check`.
 
 ## Lite notation
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // gen-font-metrics.mjs: regenerates the font tables in scene.mjs. For maintainers, run by hand after
-// bumping the Excalidraw CLI pin in SKILL.md; the skill never runs it. Node built-ins only.
+// bumping the Excalidraw CLI pin in drawing-loop.md; the skill never runs it. Node built-ins only.
 //
 //   node gen-font-metrics.mjs
 //
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCENE_MJS = join(HERE, "scene.mjs");
-const SKILL_MD = join(HERE, "..", "SKILL.md");
+const LOOP_MD = join(HERE, "..", "drawing-loop.md");
 
 // Every drawing font the CLI ships (upstream FONT_FAMILY), minus Assistant, the editor's UI font.
 const FONTS = { 1: "Virgil", 2: "Helvetica", 3: "Cascadia", 5: "Excalifont", 6: "Nunito", 7: "Lilita One", 8: "Comic Shanns", 9: "Liberation Sans" };
@@ -28,8 +28,8 @@ const FONT_SIZE = 20;
 const REPEAT = 10;
 const BARS = "||";
 
-const pin = readFileSync(SKILL_MD, "utf8").match(/@excalidraw\/cli@(\d+\.\d+\.\d+)/)?.[1];
-if (!pin) throw new Error(`no @excalidraw/cli@<version> pin found in ${SKILL_MD}`);
+const pin = readFileSync(LOOP_MD, "utf8").match(/@excalidraw\/cli@(\d+\.\d+\.\d+)/)?.[1];
+if (!pin) throw new Error(`no @excalidraw/cli@<version> pin found in ${LOOP_MD}`);
 
 const label = (char) => (/\s/.test(char) ? `|${char.repeat(REPEAT)}|` : char.repeat(REPEAT));
 const probes = [];

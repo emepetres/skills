@@ -1,10 +1,10 @@
 # Illustration
 
-A pen drawing: contours of varying weight, volume from hatching, white paper. The main session reads **Brief**; the subagent reads the rest, which replaces `layout.md`, the diagram roles and the **Checklist** in `SKILL.md`.
+A pen drawing: contours of varying weight, volume from hatching, white paper. The main session reads **Brief**; the subagent reads the rest, which replaces `layout.md`, the diagram roles and the **Checklist** in `scene-rules.md`.
 
 ## Brief
 
-Step 2 (**Size**) and step 3 (**Brief**) of the main session, for an illustration:
+Step 3 (**Size**) and step 4 (**Brief**) of the main session, for an illustration:
 
 - **Scope.** It draws objects, simple scenes and visual metaphors. When the request is a portrait, realistic anatomy or a crowded scene (above about 7 separate things; a building or a machine counts as one), say before writing the brief that it will come out poorly, propose a simplified version, and let the user decide.
 - **Show**: the subject and what makes it recognisable, the setting, the viewpoint, where the light comes from (upper left unless the user says), and a one-line idea for a metaphor. Labels only when the user asks for them, word by word.

@@ -13,17 +13,17 @@ The data travels with the drawing, so a later edit reads it instead of measuring
 
 ## Ids
 
-Semantic, as **Excalidraw scene rules** in `SKILL.md` says, with a value written in id form: a minus becomes `m`, a point `-`, π `pi`, a fraction bar `over` (`-0.5` → `m0-5`, `3π/2` → `3pi-over-2`); a category is its kebab-case name, and so is a series. With one series, ids leave the series out (`bar-q1`, `point-4`); a lone line is `line`.
+Semantic, as **Excalidraw scene rules** in `scene-rules.md` says, with a value written in id form: a minus becomes `m`, a point `-`, π `pi`, a fraction bar `over` (`-0.5` → `m0-5`, `3π/2` → `3pi-over-2`); a category is its kebab-case name, and so is a series. With one series, ids leave the series out (`bar-q1`, `point-4`); a lone line is `line`.
 
 ## Frame
 
-All chart text is free text, size 16, ink, `verticalAlign: "top"`, except the title (28) and axis titles (20). Plan its width at about 8.8 px per character at size 16, as **Labels** in `SKILL.md` counts at size 20; `fit` measures it exactly. Write a minus as `−` (U+2212). Free text keeps the edge its `textAlign` names when `fit` runs: write `width` and `height` as 0, `x` at that edge (the centre for `"center"`), and `y` at its top. Its height is `1.25 × fontSize` per line, so a text centred on a height `cy` takes `y = cy − 10 × lines` at size 16.
+All chart text is free text, size 16, ink, `verticalAlign: "top"`, except the title (28) and axis titles (20). Plan its width at about 8.8 px per character at size 16, as **Labels** in `scene-rules.md` counts at size 20; `fit` measures it exactly. Write a minus as `−` (U+2212). Free text keeps the edge its `textAlign` names when `fit` runs: write `width` and `height` as 0, `x` at that edge (the centre for `"center"`), and `y` at its top. Its height is `1.25 × fontSize` per line, so a text centred on a height `cy` takes `y = cy − 10 × lines` at size 16.
 
 - **`plot`**: an invisible rectangle (`strokeColor` and `backgroundColor` `"transparent"`, `roundness: null`) with its top-left corner at `(0, 0)`, since the render crops to the drawing: the area the scales map onto. Default 560×320; a category axis sizes it to its bands (see **Scales**); a pie's is its 320×320 box. `check` reads it as a box around the texts near it: its issues naming `plot`, errors included, are about nothing visible and don't count.
 - **Tick labels** sit outside `plot`, so marks and grid never cross them: y ticks right-aligned 10 px left of `plot`'s left edge, x ticks centred with their top 10 px below `plot`'s bottom edge, whatever the axes cross at.
 - **Axis titles**: a title or a unit the brief gives for an axis (`"k€"`, "in hours") becomes `x-title` or `y-title`. `x-title`: `textAlign: "center"`, centred on `plot`, top 20 px below the x tick labels. `y-title`: `textAlign: "left"`, left edge on the y axis, bottom 20 px above the y axis's arrowhead. Text stays horizontal.
 - **Title** `title`: `textAlign: "center"`, centred on the drawing's visible width (leftmost to rightmost element, legend included, `plot` not counted), its bottom 40 px above the highest visible element. Those edges depend on the measured texts, so place the title and size the legend after the first `fit` of the other texts, then fit the title.
-- **Order** (it replaces the **Order** rule in `SKILL.md`), each kind as one block: `plot`, grid lines, axes, marks, value and slice labels, leaders, tick labels, axis titles, title, legend.
+- **Order** (it replaces the **Order** rule in `scene-rules.md`), each kind as one block: `plot`, grid lines, axes, marks, value and slice labels, leaders, tick labels, axis titles, title, legend.
 
 ## Scales
 

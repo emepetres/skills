@@ -26,7 +26,7 @@ Invoke it with what to draw and where to put it:
 /writing:draw a flowchart of our release process into docs/release
 ```
 
-- **Create**: describe the nodes, arrows and labels in your own words. The skill picks the diagram type from the request.
+- **Create**: describe the nodes, arrows and labels in your own words. The skill picks the drawing type from the request.
 - **Edit**: name an existing editable image (or a plain `.excalidraw` file) and the change. The skill patches the drawing by element id, so everything you didn't mention stays where it was, including your own retouches. Each retouch is a fresh request: the image carries all the state.
 - **Format**: PNG by default, at 2× scale on an opaque background. A name ending in `.excalidraw.svg` gives SVG. An edit keeps the file's name and format.
 - Ask for a **highlight**, a **legend**, an icon on a node (any [Lucide](https://lucide.dev) name, an `.svg` path, a pinned `cdn.jsdelivr.net` URL, or `none`), or a cylinder, person, parallelogram, hexagon or document shape when you need one.

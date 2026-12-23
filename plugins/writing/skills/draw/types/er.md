@@ -8,7 +8,7 @@ An entity is a composition (see **Composition** in `layout.md`) of two stacked r
 
 - **Header** `<e>`, 60 px high, with the entity name as its bound label `<e>-label`, centred.
 - **Attributes** `<e>-attrs`, directly below, holding one free text `<e>-attrs-text` with one attribute per line, keys first: `PK id`, `FK customer_id`, then the rest (`email`, or `email: text` when the request gives types). Free text means no `containerId`: `textAlign: "left"`, `verticalAlign: "top"`, its `x` 12 px in from the left edge and its `y` 10 px below the top. Its height is 25 px per attribute plus 20, rounded up to the 20 px grid.
-- Both share one width: the longest line, planned as **Labels** in `SKILL.md` says, plus 24, rounded up to 20 px steps, and 180 at least.
+- Both share one width: the longest line, planned as **Labels** in `scene-rules.md` says, plus 24, rounded up to 20 px steps, and 180 at least.
 
 ## Layout
 
@@ -16,7 +16,7 @@ The general grid from `layout.md`, with relationships horizontal where the model
 
 ## Relationships
 
-Each is one `arrow` on the `arrow` role (`strokeStyle: "solid"`; `"dashed"` for a non-identifying one, only when the request distinguishes them), bound at both ends, as **Arrows** in `SKILL.md` says, to a side of the header or the attributes box, whichever faces the other entity. The verb (`places`, `contains`) is the midpoint label, written as **Arrow labels** in `SKILL.md`.
+Each is one `arrow` on the `arrow` role (`strokeStyle: "solid"`; `"dashed"` for a non-identifying one, only when the request distinguishes them), bound at both ends, as **Arrows** in `scene-rules.md` says, to a side of the header or the attributes box, whichever faces the other entity. The verb (`places`, `contains`) is the midpoint label, written as **Arrow labels** in `scene-rules.md`.
 
 Each end's head says how many of the entity at that end take part: `startArrowhead` for the arrow's start entity, `endArrowhead` for its end entity.
 

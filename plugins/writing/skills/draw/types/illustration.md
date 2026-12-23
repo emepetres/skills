@@ -40,7 +40,9 @@ Write a **plan**, `plan.json`, and let the script draw it: `node ${CLAUDE_SKILL_
 - `{"id": …, "remove": true}` deletes a part. One left out of the plan stays in the drawing, and `ink` names it.
 - Budget: 1000 strokes, and 1500 at most, where the editors start to drag. Each hatch stroke counts, and each stretch of a contour between corners: a window is 4 or more, a leaf 2 unless it has `"lift": false`. Over budget, `ink` names the heaviest parts: leave texture out before widening a gap that sets a tone.
 
-A background other than white goes into `appState.viewBackgroundColor` before the first `ink`: write the scene's minimal form with no elements. A label is free text added to the scene as an element, after the parts, then fitted. A repeated motif (roof tiles, leaves, waves) is one part with many subpaths.
+A background other than white goes into `appState.viewBackgroundColor` before the first `ink`: write the scene's minimal form with no elements. A repeated motif (roof tiles, leaves, waves) is one part with many subpaths.
+
+**Labels** are free text elements, added to the scene after the parts, then fitted: size 20, ink, on bare paper, beside what each names and 20 px or more from any stroke of the drawing. Keep that paper free when you block the drawing. Where there is no such place beside it, set the label further out with a leader: an unbound 2-point arrow on the `link` role in `rules/style.md`, `strokeWidth: 2`, from 6 px off the text to the edge of the piece. Labels and leaders aren't in the plan: `ink` leaves them alone, and you fix them in the scene by id.
 
 ## Drawing it
 
@@ -55,7 +57,7 @@ A background other than white goes into `appState.viewBackgroundColor` before th
    | Shade | one layer, `gap` 5–6 |
    | Dark | `cross`, `gap` 5–6: openings, undersides, where two things meet |
 
-   About half the drawing stays bare paper. In an opening under about 25 px across, one layer at `gap` 3–4 is dark enough; a band under about 10 px across takes strokes along its length, or a heavier contour alone. Neighbouring planes differ in tone or in hatch direction. Each thing casts a shadow away from the light, on the surface it stands on, starting at its base, as parts of an object of its own (`mug-shadow`). Shadows that meet on one surface are one part, clipped to that surface and painted before its contour.
+   About half the drawing stays bare paper. In an opening under about 25 px across, one layer at `gap` 3–4 is dark enough; a band under about 10 px across takes strokes along its length, or a heavier contour alone. Neighbouring planes differ in tone or in hatch direction. Each thing casts a shadow away from the light, on the surface it stands on, starting at its base, as parts of an object of its own (`mug-shadow`). A shadow that falls across two levels (a table and the floor) is one part per surface. Shadows that meet on one surface are one part, clipped to that surface and painted before its contour; a thin strip of shadow (an arm's, a leg's) is a part of its own, with strokes along its length, that ends where the wide one starts.
 4. **Weight.** Outer silhouette 3.5–4.5, widest on the shaded side and the base, as a part of its own; inner edges 2–2.5; detail and texture 1–1.5; hatching 1–1.3. What is far away takes the lighter end.
 5. **Texture** is a hint: a few tiles, bricks or leaves near an edge or in the shade, fading into blank paper.
 
@@ -63,7 +65,7 @@ A background other than white goes into `appState.viewBackgroundColor` before th
 
 ## Checklist
 
-Render `look.png` with `--scale 2`, since small defects hide at 1×, and judge it against this, and next to the reference when there is one:
+Judge `look.png`, rendered with `--scale 2` since small defects hide at 1×, against this, and next to the reference when there is one:
 
 1. The subject reads at a glance, with no caption, also at a third of its size.
 2. Every shape closes, joins and hides what is behind it: no line shows through a solid thing, no part floats.
@@ -72,6 +74,7 @@ Render `look.png` with `--scale 2`, since small defects hide at 1×, and judge i
 5. Hatching stays inside its plane, follows its curve, and the tones stay apart instead of merging into grey or black.
 6. Contour, inner edge and hatching are three clearly different weights.
 7. The composition is balanced, with one focus and no stray marks.
+8. Every label reads, touches no stroke, and leaves no doubt about what it names.
 
 Return the parts touched, added and removed, by object, in place of element ids, and the things you added that the brief didn't name. The **Notation** line doesn't apply.
 
@@ -80,7 +83,7 @@ Return the parts touched, added and removed, by object, in place of element ids,
 `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs plan scene.excalidraw plan.json` writes the plan the drawing was made from, up to date with anything moved since. In the **Edit loop**, patch that plan, by hand or with a script, and run `ink`: the parts you leave as they were keep their exact strokes, hand retouches included. Run `check` on the whole scene, and set aside what the baseline already had.
 
 - **Darker or lighter**: change `gap`, or add or drop `cross`, on the shades named.
-- **Move the light**: find the old light from the cast shadows, then redo every shade, cast shadow and heavy contour. A plane that turns to the light loses its shade part, one that turns away gains one, and heavy and light contours swap sides. Silhouettes and inner edges stay; so does texture, unless it was doing the shading.
+- **Move the light**: a side alone ("to the right") means that side at the old light's height. Find the old light from the cast shadows, then redo every shade, cast shadow and heavy contour. A plane that turns to the light loses its shade part, one that turns away gains one, and heavy and light contours swap sides. Silhouettes and inner edges stay; so does texture, unless it was doing the shading.
 - **Move an object**: `move` with one of its elements (`mug-body:0`), then redo the shadow it casts.
 - `ink` warns about each redrawn part that had been retouched by hand: return the warning.
 - **No plan** (`plan` refuses: a hand-made drawing): patch its elements by id, and draw anything new with `ink`.

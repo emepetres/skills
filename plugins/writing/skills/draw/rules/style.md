@@ -20,7 +20,7 @@ A **diagram style** gives each **diagram role** its own look. Give each concept 
 | `note` | rectangle, `roundness: null` | `#ffec99` | ink | `none` |
 | `arrow` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "solid"` | — |
 | `arrow-secondary` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "dashed"` | — |
-| `link` | arrow, no arrowheads; only for note anchors, mind-map branches and chart leaders | — | `#868e96`, `strokeStyle: "dotted"` | — |
+| `link` | arrow, no arrowheads; only for note anchors, mind-map branches and the leaders of charts and illustrations | — | `#868e96`, `strokeStyle: "dotted"` | — |
 | `text` | text, `fontSize: 20`; the diagram's title takes 28 | — | ink | — |
 
 **Icons**: an icon is a Lucide name (lucide.dev), a `.svg` path, a `https://cdn.jsdelivr.net/...` URL pinned with `@x.y.z` or `@<commit>`, or `none`. Only `currentColor` in an icon takes the ink; every other colour stays as drawn.

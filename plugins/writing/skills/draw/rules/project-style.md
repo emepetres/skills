@@ -7,7 +7,7 @@ Run by the main session, before writing the brief, when a pointer names a projec
 1. **Resolve** the file onto the **Default style** in `rules/style.md`, key by key:
    - A key the file leaves out keeps its default value, and so does every role it never names. A blank table cell counts as left out.
    - `branches` is replaced as a whole list.
-   - Roles under **Removed roles** are gone: their concepts take the nearest remaining role, else `node`.
+   - Roles under **Removed roles** are gone: a removed shape role's concepts take `node` and a removed arrow role's take `arrow`, unless the notes name another. A removed `zone` is left undrawn. A look the request gives an element (a dashed arrow) wins over the style.
    - A `transparent` background becomes `#ffffff`, and the relay says so.
    - An `icon` given as a `.svg` path is relative to the style file: write it into the brief as an absolute path.
 2. **Brief.** Write the resolved style into the brief's **Style**: every global, each role that differs from the default with all its keys, the removed roles, and the notes.

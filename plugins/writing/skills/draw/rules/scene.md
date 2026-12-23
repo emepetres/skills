@@ -1,6 +1,6 @@
 # Excalidraw scene rules
 
-How the elements of a diagram or a chart are written, and the **Checklist** its render is judged against. The scene's top level is in **Minimal form** in `drawing-loop.md`.
+How the elements of a diagram or a chart are written, and the **Checklist** its render is judged against. The scene's top level is in **Minimal form** in `loops/drawing.md`.
 
 - **Semantic ids**: a node is a short kebab-case name (`checkout`, `orders-db`), its label `<node>-label`, an arrow `<from>-to-<to>`, an arrow's label `<arrow>-label`. These ids are how the drawing is patched later, so make them readable.
 - **Labels** are bound text: the text has `containerId: <shape>`, the shape lists `{"type": "text", "id": <label>}` in `boundElements`, and the text uses `textAlign: "center"`, `verticalAlign: "middle"`. Write the words in both `text` and `originalText`; `fit` wraps from `originalText` and sets `text`, `x`, `y`, `width` and `height`, so write those four as zero. When planning a shape, count about 11 px per character mixed case (about 14 all-caps) at font size 20. The text room inside a shape is its width minus 10 px for a rectangle, about 0.7 × width minus 10 px for an ellipse, and half its width minus 10 px for a diamond; an icon takes 28 px off both sides of a rectangle's label, keeping it clear of the icon's corner. When a label needs more, widen the shape in 20 px steps; `fit` reports every word that still doesn't fit.

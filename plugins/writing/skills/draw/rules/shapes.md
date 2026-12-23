@@ -2,7 +2,7 @@
 
 Recipes for the shapes Excalidraw has no element for, drawn only where the brief asks for one: cylinder, person, parallelogram, hexagon and document. Every other node keeps its role's rectangle, ellipse or diamond.
 
-Each shape is a composition (see **Composition** in `layout.md`): every member carries `groupIds: ["<node>-g"]`, the node id `<node>` goes on the member arrows bind to, and the label `<node>-label` is bound text in that member, written as **Labels** in `scene-rules.md` says. A **proxy** is a rectangle with `strokeColor: "transparent"`, `backgroundColor: "transparent"`, `roundness: null`: invisible, it holds the label and the arrow bindings for a `line` outline, which can hold neither. Write the members in the order listed, so the proxy and label sit on top.
+Each shape is a composition (see **Composition** in `rules/layout.md`): every member carries `groupIds: ["<node>-g"]`, the node id `<node>` goes on the member arrows bind to, and the label `<node>-label` is bound text in that member, written as **Labels** in `rules/scene.md` says. A **proxy** is a rectangle with `strokeColor: "transparent"`, `backgroundColor: "transparent"`, `roundness: null`: invisible, it holds the label and the arrow bindings for a `line` outline, which can hold neither. Write the members in the order listed, so the proxy and label sit on top.
 
 Each takes the look of its concept's diagram role: its fill, ink stroke, `strokeWidth` and `roughness`. A shape carries no icon: the outline already says what it is. Sizes are the defaults; when a label needs more room, widen in 20 px steps as the recipe says, then fit.
 

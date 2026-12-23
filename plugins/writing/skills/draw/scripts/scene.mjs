@@ -420,7 +420,7 @@ function labelAnchor(arrow) {
   return [arrow.x + px, arrow.y + py];
 }
 
-// The gap scene-rules.md's Arrows gives an orbit binding: 5 px plus half the arrow's stroke.
+// The gap rules/scene.md's Arrows gives an orbit binding: 5 px plus half the arrow's stroke.
 const orbitGap = (arrow) => 5 + (arrow.strokeWidth ?? 2) / 2;
 
 // The attachment point on a shape's box, pushed `gap` px outward: across the edge it lies on, else away from the centre.
@@ -488,7 +488,7 @@ function fit(scenePath, ...ids) {
 
     let lines = (text.originalText ?? text.text).split("\n");
     if (container) {
-      // A node with an icon keeps its centred label clear of the icon's slot on both sides (28 px; scene-rules.md's Labels plans with it).
+      // A node with an icon keeps its centred label clear of the icon's slot on both sides (28 px; rules/scene.md's Labels plans with it).
       const iconMargin = elements.has(`${container.id}-icon`) ? ICON.inset + ICON.slot : 0;
       const room = iconMargin ? Math.min(boundTextMaxWidth(container, text), container.width - 2 * iconMargin) : boundTextMaxWidth(container, text);
       lines = lines.flatMap((line) => wrap(line, room, measure, (word, width) =>

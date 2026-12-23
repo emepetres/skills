@@ -4,19 +4,19 @@ Recipes for a brief whose **Type** is `er`: crow's-foot notation, unless the bri
 
 ## Entities
 
-An entity is a composition (see **Composition** in `layout.md`) of two stacked rectangles on the `node` role, each with `roundness: null`, sharing `groupIds: ["<e>-g"]` with every text in them:
+An entity is a composition (see **Composition** in `rules/layout.md`) of two stacked rectangles on the `node` role, each with `roundness: null`, sharing `groupIds: ["<e>-g"]` with every text in them:
 
 - **Header** `<e>`, 60 px high, with the entity name as its bound label `<e>-label`, centred.
 - **Attributes** `<e>-attrs`, directly below, holding one free text `<e>-attrs-text` with one attribute per line, keys first: `PK id`, `FK customer_id`, then the rest (`email`, or `email: text` when the request gives types). Free text means no `containerId`: `textAlign: "left"`, `verticalAlign: "top"`, its `x` 12 px in from the left edge and its `y` 10 px below the top. Its height is 25 px per attribute plus 20, rounded up to the 20 px grid.
-- Both share one width: the longest line, planned as **Labels** in `scene-rules.md` says, plus 24, rounded up to 20 px steps, and 180 at least.
+- Both share one width: the longest line, planned as **Labels** in `rules/scene.md` says, plus 24, rounded up to 20 px steps, and 180 at least.
 
 ## Layout
 
-The general grid from `layout.md`, with relationships horizontal where the model allows: an entity's relationships leave from its sides, a parent entity on the left of its children. Neighbouring entities sit the verb's planned width plus 120 px apart, and 200 px at least, so the verb fits between the two crow's feet. When a relationship would leave its row empty past it, stack that entity under its partner instead, the relationship running vertically.
+The general grid from `rules/layout.md`, with relationships horizontal where the model allows: an entity's relationships leave from its sides, a parent entity on the left of its children. Neighbouring entities sit the verb's planned width plus 120 px apart, and 200 px at least, so the verb fits between the two crow's feet. When a relationship would leave its row empty past it, stack that entity under its partner instead, the relationship running vertically.
 
 ## Relationships
 
-Each is one `arrow` on the `arrow` role (`strokeStyle: "solid"`; `"dashed"` for a non-identifying one, only when the request distinguishes them), bound at both ends, as **Arrows** in `scene-rules.md` says, to a side of the header or the attributes box, whichever faces the other entity. The verb (`places`, `contains`) is the midpoint label, written as **Arrow labels** in `scene-rules.md`.
+Each is one `arrow` on the `arrow` role (`strokeStyle: "solid"`; `"dashed"` for a non-identifying one, only when the request distinguishes them), bound at both ends, as **Arrows** in `rules/scene.md` says, to a side of the header or the attributes box, whichever faces the other entity. The verb (`places`, `contains`) is the midpoint label, written as **Arrow labels** in `rules/scene.md`.
 
 Each end's head says how many of the entity at that end take part: `startArrowhead` for the arrow's start entity, `endArrowhead` for its end entity.
 

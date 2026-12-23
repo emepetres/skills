@@ -4,7 +4,7 @@ Run by the main session, before writing the brief, when a pointer names a projec
 
 ## Resolving it
 
-1. **Resolve** the file onto the **Default style** in `style.md`, key by key:
+1. **Resolve** the file onto the **Default style** in `rules/style.md`, key by key:
    - A key the file leaves out keeps its default value, and so does every role it never names. A blank table cell counts as left out.
    - `branches` is replaced as a whole list.
    - Roles under **Removed roles** are gone: their concepts take the nearest remaining role, else `node`.
@@ -14,7 +14,7 @@ Run by the main session, before writing the brief, when a pointer names a projec
 
 ## Style file contract
 
-A style file has these headings, in this order; a project file includes only the ones it changes. The **Default style** in `style.md` follows the same contract. Asked to write a style file for a project, fill in this skeleton with only the keys that differ from the default, save it where the user says, and give them the one-line pointer to add to their steering file.
+A style file has these headings, in this order; a project file includes only the ones it changes. The **Default style** in `rules/style.md` follows the same contract. Asked to write a style file for a project, fill in this skeleton with only the keys that differ from the default, save it where the user says, and give them the one-line pointer to add to their steering file.
 
 ````markdown
 # Diagram style: <project>

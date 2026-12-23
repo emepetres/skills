@@ -1,16 +1,16 @@
 # Sequence diagrams
 
-Recipes for a brief whose **Type** is `sequence`. They replace `layout.md`'s flow columns: participants are the columns, and time runs down. Every value below is exact: `check` accepts a misspelt arrowhead or style and draws something else.
+Recipes for a brief whose **Type** is `sequence`. They replace `rules/layout.md`'s flow columns: participants are the columns, and time runs down. Every value below is exact: `check` accepts a misspelt arrowhead or style and draws something else.
 
 ## Participants
 
 - One per column, in a row at the top, ordered by their first message. The header is a box on the `node` role, or `actor` for a person, 180×80 or wider for its label; column centres sit 240 px or more apart, more where a message label needs it.
 - Its lifeline is a `line` (`<p>-lifeline`) from the middle of the header's bottom edge down to 40 px below the last message: `points: [[0, 0], [0, <length>]]`, `strokeStyle: "dashed"`, `strokeColor: "#868e96"`.
-- The header, its label and its lifeline are one composition (see **Composition** in `layout.md`): `groupIds: ["<p>-g"]` on each.
+- The header, its label and its lifeline are one composition (see **Composition** in `rules/layout.md`): `groupIds: ["<p>-g"]` on each.
 
 ## Messages
 
-- Time runs down: the first message sits 60 px below the headers, and each next one 80 px below the last. Each message is a 2-point horizontal `arrow` from the sender's lifeline x to the receiver's, `<from>-to-<to>-<n>` with `<n>` its order, and a bound label written as **Arrow labels** in `scene-rules.md`.
+- Time runs down: the first message sits 60 px below the headers, and each next one 80 px below the last. Each message is a 2-point horizontal `arrow` from the sender's lifeline x to the receiver's, `<from>-to-<to>-<n>` with `<n>` its order, and a bound label written as **Arrow labels** in `rules/scene.md`.
 
 | Message | Diagram role | `strokeStyle` | `endArrowhead` |
 | --- | --- | --- | --- |
@@ -24,14 +24,14 @@ Recipes for a brief whose **Type** is `sequence`. They replace `layout.md`'s flo
 
 ## Activation bars
 
-Only when the brief asks for them. A bar is a rectangle `<p>-act-<n>`, 20 px wide, centred on the lifeline, `roundness: null`, `backgroundColor: "#ffffff"`, ink stroke, from 20 px above the call that opens it to 20 px below the reply that closes it, in the participant's group. Messages then bind to bars, as **Arrows** in `scene-rules.md` says: an end on a bar binds at `fixedPoint` `[0, <fy>]` or `[1, <fy>]`, `<fy>` being the message's height down the bar as a fraction, and the bar lists the arrow in its `boundElements`. A message's end with no bar stays unbound.
+Only when the brief asks for them. A bar is a rectangle `<p>-act-<n>`, 20 px wide, centred on the lifeline, `roundness: null`, `backgroundColor: "#ffffff"`, ink stroke, from 20 px above the call that opens it to 20 px below the reply that closes it, in the participant's group. Messages then bind to bars, as **Arrows** in `rules/scene.md` says: an end on a bar binds at `fixedPoint` `[0, <fy>]` or `[1, <fy>]`, `<fy>` being the message's height down the bar as a fraction, and the bar lists the arrow in its `boundElements`. A message's end with no bar stays unbound.
 
 ## Fragments
 
 `alt`, `loop` and `opt` are a rectangle on the `zone` role (`<name>-frag`) around the messages they hold:
 
 - It spans every lifeline those messages touch, and 40 px past the rightmost. On the left it starts far enough out that its title ends 20 px before the leftmost lifeline: the title's planned width plus 40 px, and 120 px at least. Its top sits 60 px above its first message, which leaves the title its own row; its bottom 40 px below its last. Push the messages below it down to keep 80 px between rows.
-- The title is free text `<name>-frag-title` at the zone's top left, as **Zones** in `scene-rules.md` says, reading `alt [<condition>]`, `loop [<condition>]` or `opt [<condition>]`.
+- The title is free text `<name>-frag-title` at the zone's top left, as **Zones** in `rules/scene.md` says, reading `alt [<condition>]`, `loop [<condition>]` or `opt [<condition>]`.
 - Each `else` operand of an `alt` starts at a dashed `line` (`<name>-frag-else-<n>`, `strokeColor: "#868e96"`, `strokeStyle: "dashed"`) across the fragment, 40 px above its first message, with free text `[<condition>]` at its left end, 20 px in.
 
 ## Editing

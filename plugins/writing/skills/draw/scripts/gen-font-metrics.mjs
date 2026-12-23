@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // gen-font-metrics.mjs: regenerates the font tables in scene.mjs. For maintainers, run by hand after
-// bumping the Excalidraw CLI pin in drawing-loop.md; the skill never runs it. Node built-ins only.
+// bumping the Excalidraw CLI pin in loops/drawing.md; the skill never runs it. Node built-ins only.
 //
 //   node gen-font-metrics.mjs
 //
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCENE_MJS = join(HERE, "scene.mjs");
-const LOOP_MD = join(HERE, "..", "drawing-loop.md");
+const LOOP_MD = join(HERE, "..", "loops", "drawing.md");
 
 // Every drawing font the CLI ships (upstream FONT_FAMILY), minus Assistant, the editor's UI font.
 const FONTS = { 1: "Virgil", 2: "Helvetica", 3: "Cascadia", 5: "Excalifont", 6: "Nunito", 7: "Lilita One", 8: "Comic Shanns", 9: "Liberation Sans" };

@@ -16,7 +16,7 @@ A **diagram style** gives each **diagram role** its own look. Give each concept 
 | `datastore` | rectangle, `roundness: null` | `#b2f2bb` | ink | `database` |
 | `actor` | rectangle, `roundness: {"type": 3}` | `#fcc2d7` | ink | `user` |
 | `external` | rectangle, `roundness: {"type": 3}` | `#e9ecef` | ink | `globe` |
-| `zone` | rectangle, `roundness: null`, behind its children, title as free text at its top left (see **Zones** in `scene-rules.md`) | `transparent`; `#f8f9fa` when nested | `#868e96`, `strokeStyle: "dashed"` | `none` |
+| `zone` | rectangle, `roundness: null`, behind its children, title as free text at its top left (see **Zones** in `rules/scene.md`) | `transparent`; `#f8f9fa` when nested | `#868e96`, `strokeStyle: "dashed"` | `none` |
 | `note` | rectangle, `roundness: null` | `#ffec99` | ink | `none` |
 | `arrow` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "solid"` | — |
 | `arrow-secondary` | arrow, `endArrowhead: "arrow"` | — | ink, `strokeStyle: "dashed"` | — |

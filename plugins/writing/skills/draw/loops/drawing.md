@@ -1,16 +1,16 @@
 # Drawing loop
 
-Run by the subagent on one brief. `${CLAUDE_SKILL_DIR}` in this skill's files stands for the skill directory: the one holding this file.
+Run by the subagent on one brief. `${CLAUDE_SKILL_DIR}` in this skill's files stands for the skill directory: the one holding `SKILL.md`, one level above this file. Every file these files name is given by its path from there.
 
 ## What to read
 
-Before the first step, read the files for the brief's **Type**, all in the skill directory:
+Before the first step, read the files for the brief's **Type**:
 
 | Type | Files |
 | --- | --- |
-| A diagram, or `none` | `scene-rules.md`, `style.md`, `layout.md`, `types/<type>.md` when it exists, and `shapes.md` when the brief asks for a shape |
-| `chart` | `scene-rules.md`, `style.md`, `types/chart.md` |
-| `illustration` | `types/illustration.md`; also `scene-rules.md` and `style.md` when it has labels, or when its elements are patched by id |
+| A diagram, or `none` | `rules/scene.md`, `rules/style.md`, `rules/layout.md`, `types/<type>.md` when it exists, and `rules/shapes.md` when the brief asks for a shape |
+| `chart` | `rules/scene.md`, `rules/style.md`, `types/chart.md` |
+| `illustration` | `types/illustration.md`; also `rules/scene.md` and `rules/style.md` when it has labels, or when its elements are patched by id |
 
 ## Steps
 
@@ -22,10 +22,10 @@ EXCALIDRAW_FONTS_URL=none EXCALIDRAW_NO_UPDATE_NOTIFIER=1 npx -y @excalidraw/cli
 
 Detection of a missing dependency is lazy: there is no preflight, and the first command that fails for a **dependency reason** ends the loop at once (see **Dependency failure**).
 
-1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), in **Minimal form**, following the files read for its type and the brief's style: the **Default style** in `style.md` with the brief's overrides applied. A diagram is placed by `layout.md` and its type file, a chart by `types/chart.md`; an illustration is written as a plan, and `ink` applies the default ink and background by itself. Write it by hand or generate it with a throwaway script in that directory. Then add a diagram's **Icons**, as `scene-rules.md` says.
-2. **Fit** every text written or edited this round, bound or free (titles, member lists, free labels), by id: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs fit scene.excalidraw <id>…`. It sets each text's size to what the editor measures, wraps bound text to its shape, keeps the text's anchor (see **Labels** in `scene-rules.md`), and ends with a `fitted` line naming the texts. It never resizes a shape: for each word it reports as wider than its shape, widen that shape in 20 px steps and fit again.
+1. **Write** `scene.excalidraw` in a fresh temp directory outside the project (`mktemp -d`, or the OS temp dir, as a path your file tools accept: on Git Bash, `cygpath -m`), in **Minimal form**, following the files read for its type and the brief's style: the **Default style** in `rules/style.md` with the brief's overrides applied. A diagram is placed by `rules/layout.md` and its type file, a chart by `types/chart.md`; an illustration is written as a plan, and `ink` applies the default ink and background by itself. Write it by hand or generate it with a throwaway script in that directory. Then add a diagram's **Icons**, as `rules/scene.md` says.
+2. **Fit** every text written or edited this round, bound or free (titles, member lists, free labels), by id: `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs fit scene.excalidraw <id>…`. It sets each text's size to what the editor measures, wraps bound text to its shape, keeps the text's anchor (see **Labels** in `rules/scene.md`), and ends with a `fitted` line naming the texts. It never resizes a shape: for each word it reports as wider than its shape, widen that shape in 20 px steps and fit again.
 3. **Check**: `check scene.excalidraw`. Errors block the hand-over. Fix a warning when the fix is local and cheap; otherwise carry it as a remaining issue.
-4. **Look**: `render scene.excalidraw --out look.png`, open `look.png` and judge it against the **Checklist** (in `scene-rules.md`; an illustration has its own in its type file), every round, including rounds where `check` is clean.
+4. **Look**: `render scene.excalidraw --out look.png`, open `look.png` and judge it against the **Checklist** (in `rules/scene.md`; an illustration has its own in its type file), every round, including rounds where `check` is clean.
 5. **Fix and repeat** from step 2, patching the elements involved by id with your edit tool, even when a script wrote round 1: a script run again rewrites every element and loses what `fit` set. To shift whole nodes, columns or rows, use `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs move scene.excalidraw <ids> <dx> <dy>`, ids comma-separated: it carries their labels and icons and re-anchors their arrows. An illustration is fixed through its plan instead, as its type file says. A round is one pass of steps 2–5. A round with no `check` error and nothing against the **Checklist** goes straight to step 6, round 1 included; otherwise stop after round 3, handing over with the issues left listed.
 6. **Write the target**, creating its directory if needed:
    - PNG: `render scene.excalidraw --out out.png --scale 2` in the temp directory, then `node ${CLAUDE_SKILL_DIR}/scripts/scene.mjs embed out.png scene.excalidraw`. Exit status 0 means the Excalidraw scene is in; then copy `out.png` to the target.

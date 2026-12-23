@@ -1,6 +1,6 @@
 # Illustration
 
-A pen drawing: contours of varying weight, volume from hatching, white paper. The main session reads **Brief**; the subagent reads the rest, which replaces `layout.md`, the diagram roles and the **Checklist** in `scene-rules.md`.
+A pen drawing: contours of varying weight, volume from hatching, white paper. The main session reads **Brief**; the subagent reads the rest, which replaces `rules/layout.md`, the diagram roles and the **Checklist** in `rules/scene.md`.
 
 ## Brief
 

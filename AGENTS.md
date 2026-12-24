@@ -62,7 +62,7 @@ Follow `writing-for-agents` (Matt Pocock's skills plugin) for the document mecha
 
 Repo-specific conventions on top of it:
 
-- Skills here are user-invoked: set `disable-model-invocation: true` and write the `description` as a one-line summary for the human. See ADR-0009.
+- Skills here are user-invoked: set `disable-model-invocation: true` and write the `description` as a one-line summary for the human. A skill may omit the flag only as a justified exception, when its value depends on an agent or another skill reaching it without the user asking; its `description` then also says when to load it. See ADR-0009.
 - Keep everything in `SKILL.md` until it stops being legible, then split reference into sibling files and point at each from the step or branch that needs it.
 - Add scripts only for deterministic, repeated operations — validation, formatting, explicit error handling.
 

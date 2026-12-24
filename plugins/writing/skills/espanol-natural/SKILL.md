@@ -1,7 +1,6 @@
 ---
 name: espanol-natural
-description: Escribe y reescribe en español de España que se lee natural, sin calcos del inglés ni aire de texto generado.
-disable-model-invocation: true
+description: Escribe y reescribe en español de España que se lee natural, sin calcos del inglés ni aire de texto generado. Úsala solo cuando el usuario la pida por su nombre o cuando lo indiquen otra skill o las instrucciones del proyecto.
 ---
 
 # Español natural

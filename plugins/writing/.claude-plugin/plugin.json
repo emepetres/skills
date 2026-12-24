@@ -1,7 +1,7 @@
 {
   "name": "writing",
-  "description": "Skills for writing and communication: faithful translation of documents and technical content (faithful-translate), polishing email drafts into clear professional messages (email-draft-polisher), and drawing diagrams, charts and pen illustrations as editable images, PNG or SVG files that render anywhere and reopen editable in Excalidraw (draw).",
-  "version": "1.3.0",
+  "description": "Skills for writing and communication: faithful translation of documents and technical content (faithful-translate), polishing email drafts into clear professional messages (email-draft-polisher), writing natural Spanish from Spain (espanol-natural), and drawing diagrams, charts and pen illustrations as editable images, PNG or SVG files that render anywhere and reopen editable in Excalidraw (draw).",
+  "version": "1.4.0",
   "author": {
     "name": "Javier Carnero",
     "email": "javier@carnero.net"
@@ -16,6 +16,7 @@
     "markdown",
     "document-conversion",
     "email",
+    "spanish",
     "writing",
     "diagrams",
     "charts",

@@ -19,20 +19,12 @@ Each plugin groups the skills you'd enable together (see **Available skills**). 
 
 Skills are namespaced under their plugin, so `faithful-translate` becomes `/writing:faithful-translate`.
 
-To pick up new versions later, run `/plugin marketplace update emepetres-skills`.
-
-### Migrating from `emepetres-skills`
-
-The single `emepetres-skills` plugin was split into `harness` and `writing`. Uninstall the old one and install the plugins you want:
+To update an already installed plugin, run these from a terminal:
 
 ```shell
-/plugin uninstall emepetres-skills@emepetres-skills
-/plugin marketplace update emepetres-skills
-/plugin install writing@emepetres-skills
-/plugin install harness@emepetres-skills
+claude plugin marketplace update emepetres-skills
+claude plugin update <plugin>@emepetres-skills [--scope project]
 ```
-
-Update any `/emepetres-skills:<skill>` invocations, and any `emepetres-skills@emepetres-skills` keys in `enabledPlugins`, to the new plugin names.
 
 ### Via NPM Installer
 

@@ -57,6 +57,7 @@ Current installable skills in this repo, by plugin:
 - `faithful-translate` — translate documents and technical content between languages faithfully.
 - `email-draft-polisher` — rewrite drafts, ideas, or threads into clear, cordial, professional emails.
 - `espanol-natural` — write and rewrite Spanish (Spain) that reads naturally, for the rest of the session. The skill itself is in Spanish. Invoke it by name.
+- [`draw`](docs/skills/draw/README.md) — draw a diagram, chart or pen illustration as an editable image: a `*.excalidraw.png` (default) or `*.excalidraw.svg` that renders anywhere and reopens editable in excalidraw.com and the VS Code Excalidraw extension. Needs Node.js 22.2+ and an installed Chrome, Edge, Chromium or Firefox. Invoke it by name with what to draw and where to put it.
 
 **`harness`**
 

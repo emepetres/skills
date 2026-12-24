@@ -7,7 +7,7 @@ Personal skills for everyday work, distributed two ways: as a Claude Code plugin
 Current plugins and their skills:
 
 - `harness`: `setup-claude-code`, `kill-bloat`
-- `writing`: `faithful-translate`, `email-draft-polisher`, `espanol-natural`
+- `writing`: `faithful-translate`, `email-draft-polisher`, `espanol-natural`, `draw`
 - `engineering`: `prune-steering`
 
 Keep every skill portable — no assumptions about the layout, tooling, or language of the project it's installed in. A skill must work installed globally or dropped into any repo.
@@ -24,7 +24,15 @@ plugins/<plugin>/
     CREDITS.md          # only for derived skills; never mentioned in SKILL.md
 .claude-plugin/
   marketplace.json      # catalog only: one entry per plugin with name, source, description, category
+docs/skills/<skill-name>/
+  README.md             # optional; the skill's front page for people on GitHub
+  MAINTAINING.md        # optional; what else must change when the skill changes
+  examples/             # optional; images the README shows
 ```
+
+A skill's human-facing docs live in `docs/skills/<skill-name>/`, outside its plugin, so they never ship with an install; link them from the root `README.md`. See ADR-0010.
+
+Before changing a skill, read its `MAINTAINING.md` when it exists.
 
 Plugins are grouped by **activation scope**: the skills in a plugin are the ones a Profile or repo wants switched on together, because a plugin is the smallest unit that can be enabled or disabled. See ADR-0008.
 
@@ -55,7 +63,7 @@ Follow `writing-for-agents` (Matt Pocock's skills plugin) for the document mecha
 Repo-specific conventions on top of it:
 
 - Skills here are user-invoked: set `disable-model-invocation: true` and write the `description` as a one-line summary for the human. See ADR-0009.
-- Keep everything in `SKILL.md` until it stops being legible, then split reference into a sibling file and point at it. No skill here needs that yet.
+- Keep everything in `SKILL.md` until it stops being legible, then split reference into sibling files and point at each from the step or branch that needs it.
 - Add scripts only for deterministic, repeated operations — validation, formatting, explicit error handling.
 
 ## Licensing
